@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <title>สวนทุเรียนโปร — ระบบปลูกและดูแลทุเรียนเชิงพาณิชย์</title>
+  <meta name="description" content="เว็บแอปพลิเคชันระบบจัดการสวนทุเรียนเชิงพาณิชย์ คู่มือ 6 ระยะ ทะเบียนแปลง บันทึกงาน คลังโรค-แมลงพร้อมลิงก์ Lazada/Shopee และคำนวณวันเก็บเกี่ยว">
+  <meta name="theme-color" content="#1B4332">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-950: #112A1F;
+      --green-900: #1B4332;
+      --green-700: #2D6A4F;
+      --gold-500: #D4A017;
+      --gold-300: #FDE047;
+      --bg: #F4F7F4;
+      --bar-h: 52px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: 'Sarabun', 'Prompt', system-ui, sans-serif;
+    }
+
+    .portal-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .portal-bar {
+      height: var(--bar-h);
+      background: linear-gradient(90deg, var(--green-950) 0%, var(--green-900) 60%, var(--green-700) 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      z-index: 20;
+      border-bottom: 2px solid var(--gold-500);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: block;
+    }
+
+    .quick-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      padding: 2px 0;
+    }
+
+    .quick-nav::-webkit-scrollbar { display: none; }
+
+    .qbtn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.10);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      min-height: 32px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .qbtn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .qbtn.active {
+      background: var(--gold-500);
+      color: var(--green-950);
+      border-color: var(--gold-300);
+    }
+
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .abtn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .abtn.gold {
+      background: var(--gold-500);
+      color: var(--green-950);
+      border-color: var(--gold-500);
+    }
+
+    .abtn .lbl { display: none; }
+
+    .tip-strip {
+      background: #FFFBEB;
+      border-bottom: 1px solid #FDE68A;
+      color: #78350F;
+      font-size: 12px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tip-strip.hidden { display: none; }
+
+    .tip-strip a {
+      color: #1B4332;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .tip-close {
+      border: none;
+      background: transparent;
+      color: #92400E;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .frame-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: var(--bg);
+    }
+
+    .loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--bg);
+      color: var(--green-900);
+      z-index: 5;
+      transition: opacity 0.25s ease;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid #D8F3DC;
+      border-top-color: var(--green-900);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    iframe#gasFrame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green-900);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      border-left: 4px solid var(--gold-500);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (min-width: 720px) {
+      .abtn .lbl { display: inline; }
+      .brand { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-bar">
+      <div class="brand">
+        <img src="icon.svg" alt="สวนทุเรียนโปร">
+        <span>สวนทุเรียนโปร</span>
+      </div>
+
+      <nav class="quick-nav" aria-label="เมนูลัดหน้าเว็บ">
+        <button class="qbtn" data-page="dashboard" onclick="goPage('dashboard')">📊 ภาพรวม</button>
+        <button class="qbtn" data-page="knowledge" onclick="goPage('knowledge')">📘 คู่มือ</button>
+        <button class="qbtn" data-page="plots" onclick="goPage('plots')">🌱 แปลง</button>
+        <button class="qbtn" data-page="logs" onclick="goPage('logs')">📝 บันทึก</button>
+        <button class="qbtn" data-page="pests" onclick="goPage('pests')">🛡️ โรค/ยา</button>
+        <button class="qbtn" data-page="harvest" onclick="goPage('harvest')">🗓️ ตัดผล</button>
+      </nav>
+
+      <div class="bar-actions">
+        <button class="abtn" type="button" onclick="copyCurrentUrl()" title="คัดลอกลิงก์หน้านี้">
+          <span>📋</span><span class="lbl">คัดลอก</span>
+        </button>
+        <a id="openDirectBtn" class="abtn gold" href="https://script.google.com/macros/s/AKfycbyuNXNQMy6kIpDxbw67wmBrDCnkyiicUDgHyOZG3MEUdQC6q1rtiMiTBANG5460C4ow/exec" target="_blank" rel="noopener" title="เปิดเว็บแอปโดยตรง (GAS)">
+          <span>↗️</span><span class="lbl">เปิดตรง</span>
+        </a>
+      </div>
+    </header>
+
+    <div id="tipStrip" class="tip-strip">
+      <span>💡 หากเบราว์เซอร์มือถือบล็อกหน้าล็อกอิน Google ในกรอบนี้ กด <a id="tipDirectLink" href="https://script.google.com/macros/s/AKfycbyuNXNQMy6kIpDxbw67wmBrDCnkyiicUDgHyOZG3MEUdQC6q1rtiMiTBANG5460C4ow/exec" target="_blank" rel="noopener">เปิดเว็บแอปโดยตรง</a></span>
+      <button class="tip-close" type="button" onclick="document.getElementById('tipStrip').classList.add('hidden')" aria-label="ปิดแถบแนะนำ">✕</button>
+    </div>
+
+    <main class="frame-wrap">
+      <div id="loader" class="loader">
+        <div class="spinner"></div>
+        <div style="font-family:'Prompt',sans-serif;font-weight:700;font-size:17px;">กำลังเปิดระบบจัดการสวนทุเรียนโปร...</div>
+        <div style="font-size:13px;color:#52665C;">เชื่อมต่อ Google Apps Script Web App</div>
+        <a id="loaderFallback" class="abtn gold" style="margin-top:8px;padding:9px 14px;" href="https://script.google.com/macros/s/AKfycbyuNXNQMy6kIpDxbw67wmBrDCnkyiicUDgHyOZG3MEUdQC6q1rtiMiTBANG5460C4ow/exec" target="_blank" rel="noopener">↗️ เปิดหน้าเว็บตรงทันที</a>
+      </div>
+      <iframe id="gasFrame" title="ระบบจัดการสวนทุเรียนเชิงพาณิชย์" allow="camera; clipboard-write; geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">คัดลอกลิงก์เรียบร้อยแล้ว</div>
+
+  <script>
+    const GAS_BASE_URL = 'https://script.google.com/macros/s/AKfycbyuNXNQMy6kIpDxbw67wmBrDCnkyiicUDgHyOZG3MEUdQC6q1rtiMiTBANG5460C4ow/exec';
+    const ALLOWED_PAGES = ['dashboard', 'knowledge', 'plots', 'logs', 'pests', 'harvest'];
+    let currentPage = 'dashboard';
+
+    function getInitialPage() {
+      const params = new URLSearchParams(window.location.search);
+      const p = (params.get('page') || 'dashboard').toLowerCase().trim();
+      return ALLOWED_PAGES.includes(p) ? p : 'dashboard';
+    }
+
+    function buildGasUrl(page) {
+      return page && page !== 'dashboard'
+        ? GAS_BASE_URL + '?page=' + encodeURIComponent(page)
+        : GAS_BASE_URL;
+    }
+
+    function syncButtons(page) {
+      document.querySelectorAll('.qbtn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-page') === page);
+      });
+      const gasUrl = buildGasUrl(page);
+      document.getElementById('openDirectBtn').href = gasUrl;
+      document.getElementById('tipDirectLink').href = gasUrl;
+      document.getElementById('loaderFallback').href = gasUrl;
+    }
+
+    function goPage(page) {
+      const safePage = ALLOWED_PAGES.includes(page) ? page : 'dashboard';
+      currentPage = safePage;
+      syncButtons(safePage);
+
+      const newUrl = new URL(window.location.href);
+      if (safePage === 'dashboard') {
+        newUrl.searchParams.delete('page');
+      } else {
+        newUrl.searchParams.set('page', safePage);
+      }
+      window.history.replaceState({}, '', newUrl.toString());
+
+      const loader = document.getElementById('loader');
+      loader.classList.remove('hidden');
+      document.getElementById('gasFrame').src = buildGasUrl(safePage);
+    }
+
+    function copyCurrentUrl() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(showToast).catch(function () { fallbackCopy(url); });
+      } else {
+        fallbackCopy(url);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast();
+    }
+
+    function showToast() {
+      const el = document.getElementById('toast');
+      el.classList.add('show');
+      setTimeout(function () { el.classList.remove('show'); }, 2200);
+    }
+
+    const frame = document.getElementById('gasFrame');
+    frame.addEventListener('load', function () {
+      document.getElementById('loader').classList.add('hidden');
+    });
+
+    // Safety hide loader after 8 seconds even if browser delays iframe load event
+    setTimeout(function () {
+      document.getElementById('loader').classList.add('hidden');
+    }, 8000);
+
+    currentPage = getInitialPage();
+    syncButtons(currentPage);
+    frame.src = buildGasUrl(currentPage);
+  </script>
+</body>
+</html>

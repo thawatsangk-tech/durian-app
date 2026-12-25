@@ -1,0 +1,6 @@
+# หากมีโดเมนส่วนตัวและต้องการผูกซับโดเมน เช่น durian.yourdomain.com
+# 1. เปลี่ยนชื่อไฟล์นี้เป็น CNAME (ลบ .example ออก)
+# 2. แทนที่บรรทัดล่างนี้ด้วยชื่อซับโดเมนของคุณเพียงบรรทัดเดียว
+# 3. ไปที่ผู้ให้บริการ DNS (Cloudflare / GoDaddy / Namecheap) แล้วเพิ่ม CNAME record:
+#    Host: durian   ->   Value: thawatsangk-tech.github.io
+durian.yourdomain.com
