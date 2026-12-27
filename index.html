@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-  <title>สวนทุเรียนโปร — ระบบปลูกและดูแลทุเรียนเชิงพาณิชย์</title>
-  <meta name="description" content="เว็บแอปพลิเคชันคู่มือปลูกทุเรียนเชิงพาณิชย์ 6 ระยะ วิเคราะห์ปุ๋ย 6 สูตร คลังโรค-แมลงพร้อมลิงก์ Lazada/Shopee และคำนวณวันเก็บเกี่ยวมาตรฐาน มกษ. 3-2567">
+  <title>สวนทุเรียนโปร — ระบบปลูกและดูแลทุเรียนเชิงพาณิชย์ครบวงจร</title>
+  <meta name="description" content="เว็บแอปพลิเคชันคู่มือปลูกทุเรียนเชิงพาณิชย์ 6 ระยะ ระบบดูใบใส่ปุ๋ย 4 ระยะ วงจรทุเรียน 1 ปี 8 ขั้นตอน คัดกรองปุ๋ย 11 สูตร คลังโรค-แมลง และคำนวณวันเก็บเกี่ยวมาตรฐาน มกษ. 3-2567">
   <meta name="theme-color" content="#1B4332">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,26 +12,27 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="th_TH">
   <meta property="og:site_name" content="สวนทุเรียนโปร">
-  <meta property="og:title" content="สวนทุเรียนโปร — คู่มือปลูกทุเรียน 6 ระยะ &amp; ระบบดูแลสวนครบวงจร">
-  <meta property="og:description" content="คู่มือปลูกทุเรียนเชิงพาณิชย์ตั้งแต่แรกปลูกจนเก็บเกี่ยว วิเคราะห์ปุ๋ย 6 สูตรหลัก คลังโรค-แมลงพร้อมเทียบราคา และคำนวณวันตัดผลตาม มกษ. 3-2567">
+  <meta property="og:title" content="สวนทุเรียนโปร — ระบบดูใบใส่ปุ๋ย 4 ระยะ &amp; จัดการสวนทุเรียนครบวงจร">
+  <meta property="og:description" content="คู่มือปลูกทุเรียนเชิงพาณิชย์ตั้งแต่แรกปลูกจนเก็บเกี่ยว ระบบดูใบใส่ปุ๋ย 4 ระยะ วงจร 1 ปี 8 ขั้นตอน คัดกรองปุ๋ย 11 สูตร คลังโรค-แมลง และคำนวณวันตัดผลตาม มกษ. 3-2567">
   <meta property="og:url" content="https://thawatsangk-tech.github.io/durian-app/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="สวนทุเรียนโปร — ระบบปลูกและดูแลทุเรียนเชิงพาณิชย์">
-  <meta name="twitter:description" content="คู่มือ 6 ระยะ • วิเคราะห์ปุ๋ย 6 สูตร • คลังโรค-แมลง • คำนวณวันเก็บเกี่ยว มกษ. 3-2567">
+  <meta name="twitter:description" content="ดูใบใส่ปุ๋ย 4 ระยะ • วงจร 1 ปี 8 ขั้นตอน • คลังโรค-แมลง • คำนวณวันเก็บเกี่ยว มกษ. 3-2567">
   <link rel="canonical" href="https://thawatsangk-tech.github.io/durian-app/">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --green-950: #112A1F;
+      --green-950: #0C2C1D;
       --green-900: #1B4332;
       --green-700: #2D6A4F;
       --gold-500: #D4A017;
-      --bg: #F4F7F4;
+      --gold-300: #F7D577;
+      --bg: #FAF8F3;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -61,10 +62,10 @@
       align-items: center;
       justify-content: center;
       gap: 12px;
-      background: linear-gradient(180deg, #F3F9F5 0%, #FFFFFF 100%);
+      background: radial-gradient(circle at 50% 25%, #F2F9F5 0%, #FAF8F3 75%);
       color: var(--green-900);
       z-index: 5;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.28s ease;
       padding: 24px;
       text-align: center;
     }
@@ -75,16 +76,16 @@
     }
 
     .loader-brand {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       border-radius: 16px;
-      box-shadow: 0 6px 18px rgba(27, 67, 50, 0.18);
+      box-shadow: 0 8px 22px rgba(12, 44, 29, 0.16);
     }
 
     .spinner {
-      width: 36px;
-      height: 36px;
-      border: 4px solid #D8F3DC;
+      width: 34px;
+      height: 34px;
+      border: 3.5px solid #D8EDE0;
       border-top-color: var(--green-900);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
@@ -100,10 +101,19 @@
     }
 
     .loader-sub {
-      font-size: 13px;
-      color: #52665C;
-      max-width: 320px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      color: #496557;
+      max-width: 360px;
+      line-height: 1.55;
+    }
+
+    .loader-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
     }
 
     .fallback-btn {
@@ -111,7 +121,6 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin-top: 6px;
       padding: 10px 18px;
       border-radius: 10px;
       background: var(--gold-500);
@@ -120,12 +129,26 @@
       font-family: 'Prompt', sans-serif;
       font-size: 14px;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(212, 160, 23, 0.28);
-      transition: opacity 0.2s ease;
+      box-shadow: 0 4px 12px rgba(212, 160, 23, 0.25);
     }
 
     .fallback-btn.hidden {
       display: none;
+    }
+
+    .portal-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #C8DDD0;
+      background: #FFFFFF;
+      color: var(--green-900);
+      text-decoration: none;
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
     }
 
     iframe#gasFrame {
@@ -135,6 +158,65 @@
       display: block;
       background: #FFFFFF;
     }
+
+    /* Unobtrusive Floating Portal Pill */
+    .floating-portal-pill {
+      position: fixed;
+      left: 12px;
+      bottom: 78px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(12, 44, 29, 0.92);
+      border: 1px solid rgba(247, 213, 119, 0.45);
+      border-radius: 999px;
+      padding: 5px 9px 5px 12px;
+      box-shadow: 0 6px 18px rgba(12, 44, 29, 0.24);
+      backdrop-filter: blur(8px);
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+      font-size: 12px;
+    }
+
+    @media (min-width: 900px) {
+      .floating-portal-pill {
+        left: 16px;
+        bottom: 16px;
+      }
+    }
+
+    .floating-portal-pill a {
+      color: var(--gold-300);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .floating-portal-pill a:hover {
+      color: #FFFFFF;
+    }
+
+    .floating-portal-pill button {
+      border: 0;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .floating-portal-pill button:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    @media print {
+      .floating-portal-pill { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -143,11 +225,19 @@
       <img class="loader-brand" src="icon.svg" alt="สวนทุเรียนโปร">
       <div class="spinner"></div>
       <div class="loader-title">กำลังเปิดระบบสวนทุเรียนโปร...</div>
-      <div class="loader-sub">คู่มือ 6 ระยะ • วิเคราะห์ปุ๋ย • คลังโรค-แมลง • คำนวณวันเก็บเกี่ยว มกษ. 3-2567</div>
-      <a id="loaderFallback" class="fallback-btn hidden" href="https://script.google.com/macros/s/AKfycbyuNXNQMy6kIpDxbw67wmBrDCnkyiicUDgHyOZG3MEUdQC6q1rtiMiTBANG5460C4ow/exec" target="_blank" rel="noopener">↗️ เปิดหน้าเว็บแบบเต็มจอ</a>
+      <div class="loader-sub">ดูใบใส่ปุ๋ย 4 ระยะ • วงจร 1 ปี 8 ขั้นตอน • คัดกรองปุ๋ย 11 สูตร • คลังโรค-แมลง • คำนวณวันตัดผล มกษ. 3-2567</div>
+      <div class="loader-actions">
+        <a id="loaderFallback" class="fallback-btn hidden" href="https://script.google.com/macros/s/AKfycbyuNXNQMy6kIpDxbw67wmBrDCnkyiicUDgHyOZG3MEUdQC6q1rtiMiTBANG5460C4ow/exec" target="_blank" rel="noopener">↗️ เปิดหน้าเว็บแบบเต็มจอ</a>
+        <a class="portal-home-link" href="https://thawatsangk-tech.github.io/">← พอร์ทัลหลัก ครูธวัชชัย</a>
+      </div>
     </div>
     <iframe id="gasFrame" title="ระบบจัดการสวนทุเรียนเชิงพาณิชย์" allow="camera; clipboard-write; web-share; geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe>
   </main>
+
+  <div id="portalBackPill" class="floating-portal-pill" role="navigation" aria-label="กลับพอร์ทัลหลัก">
+    <a href="https://thawatsangk-tech.github.io/" title="กลับหน้าเว็บหลัก ครูธวัชชัย สังข์เทวฤทธิ์">← พอร์ทัลหลัก</a>
+    <button type="button" title="ซ่อนปุ่มนี้" aria-label="ซ่อนปุ่มนี้" onclick="document.getElementById('portalBackPill').style.display='none'">✕</button>
+  </div>
 
   <script>
     const GAS_BASE_URL = 'https://script.google.com/macros/s/AKfycbyuNXNQMy6kIpDxbw67wmBrDCnkyiicUDgHyOZG3MEUdQC6q1rtiMiTBANG5460C4ow/exec';
@@ -179,7 +269,6 @@
       loader.classList.add('hidden');
     });
 
-    // Show clean full-screen button only if slow network or strict mobile iframe policy delays loading
     setTimeout(function () {
       if (!isLoaded) {
         fallbackBtn.classList.remove('hidden');
