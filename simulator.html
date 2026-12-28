@@ -146,12 +146,55 @@
     .bg-warn { background: var(--warn); }
     .bg-err { background: var(--err); }
     ul.advice-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+    .pipeline-bar {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px;
+    }
+    @media (min-width: 720px) { .pipeline-bar { grid-template-columns: repeat(4, 1fr); } }
+    .pipe-step {
+      position: relative; text-align: left; padding: 10px 12px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--card); cursor: pointer;
+      transition: all .15s ease; font-family: inherit;
+    }
+    .pipe-step:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .pipe-step.active {
+      border-color: var(--primary); background: linear-gradient(135deg, #ECFDF5 0%, #FEF9C3 100%);
+      box-shadow: 0 4px 12px rgba(27, 67, 50, 0.12);
+    }
+    .pipe-day {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+      background: #E2ECE5; color: var(--primary-dark); margin-bottom: 4px;
+    }
+    .pipe-step.active .pipe-day { background: var(--primary); color: #FEF08A; }
+    .pipe-title { font-weight: 700; font-size: 13px; color: var(--primary-dark); }
+    .pipe-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .protocol-grid {
+      display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px;
+    }
+    @media (min-width: 640px) { .protocol-grid { grid-template-columns: repeat(3, 1fr); } }
+    .proto-card {
+      border-radius: 10px; padding: 10px 12px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 12.5px; line-height: 1.5;
+    }
+    .proto-card.soil { border-left: 4px solid #15803D; background: #F2FBF5; }
+    .proto-card.foliar { border-left: 4px solid #D4A017; background: #FFFDF2; }
+    .proto-card.spray { border-left: 4px solid #1D4ED8; background: #F4F8FF; }
+    .proto-title { font-weight: 700; font-size: 12.5px; color: var(--primary-dark); margin-bottom: 4px; }
+    .mix-alert {
+      margin-top: 10px; padding: 8px 11px; border-radius: 9px;
+      background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 12px; line-height: 1.45;
+    }
+    @media print {
+      .topbar, .presets, #btnAutoOptimal, #btnResetSim, #btnPrintGuide, .col:first-child { display: none !important; }
+      .grid-main { grid-template-columns: 1fr !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="font-head" style="font-weight:700;font-size:1rem;">สวนทุเรียนโปร • ห้องจำลองการเติบโต ปุ๋ย และน้ำ</div>
+      <div class="font-head" style="font-weight:700;font-size:1rem;">สวนทุเรียนโปร • ห้องจำลองการเติบโต ปุ๋ย น้ำ และป้องกันแมลง</div>
       <nav class="nav-pills" aria-label="นำทาง">
         <a class="nav-pill" href="./">← กลับระบบสวนทุเรียนโปร</a>
         <a class="nav-pill" href="https://thawatsangk-tech.github.io/">← พอร์ทัลหลัก</a>
@@ -162,13 +205,38 @@
   <main class="wrap">
     <div class="header-row">
       <div>
-        <h1>จำลองการให้ปุ๋ย น้ำ อายุทุเรียน ขนาดต้นและใบ</h1>
-        <p>ปรับอายุต้น ระยะใบ (9-3-3 → 25-7-7 → 15-0-0 → 15-5-20 SOP) และปริมาณน้ำ เพื่อประเมินทรงพุ่ม กิ่งประธาน และขนาดใบ</p>
+        <h1>จำลองการให้ปุ๋ย น้ำ ยาทางดิน &amp; พ่นป้องกันแมลง (ดูใบ 4 ระยะ)</h1>
+        <p>ปรับอายุต้น ระยะใบ ยา/อาหารเสริมทางดิน และโปรแกรมพ่นป้องกันแมลงควบคู่ เพื่อปั้นใบใหญ่มากๆ และกิ่งประธานใหญ่มากๆ</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" id="btnAutoOptimal" class="btn btn-primary">ปรับค่าเหมาะสมอัตโนมัติ</button>
+        <button type="button" id="btnPrintGuide" class="btn" onclick="window.print()">พิมพ์ / PDF</button>
         <button type="button" id="btnResetSim" class="btn">รีเซ็ตค่าเริ่มต้น</button>
       </div>
+    </div>
+
+    <!-- 4-Stage Visual Pipeline Stepper -->
+    <div class="pipeline-bar" role="tablist" aria-label="ขั้นตอนดูใบ 4 ระยะ">
+      <button type="button" class="pipe-step" data-stage="mature">
+        <span class="pipe-day">ระยะที่ 1 • วันที่ 0</span>
+        <div class="pipe-title">ใบแก่จัด (บูมราก)</div>
+        <div class="pipe-sub">9-3-3 / 6-3-3 + กันรากเน่า/ไรแดง</div>
+      </button>
+      <button type="button" class="pipe-step" data-stage="bud">
+        <span class="pipe-day">ระยะที่ 2 • ตาไก่บวม</span>
+        <div class="pipe-title">เห็นตาไก่ (แบ่งเซลล์)</div>
+        <div class="pipe-sub">25-7-7 + พ่นกันเพลี้ยไฟ/ไก่แจ้</div>
+      </button>
+      <button type="button" class="pipe-step" data-stage="sword">
+        <span class="pipe-day">ระยะที่ 3 • +10-14 วัน</span>
+        <div class="pipe-title">ดาบ/หางปลาทู (ใบยักษ์)</div>
+        <div class="pipe-sub">15-0-0 + Zn/Mg/Ca-B + สลับกลุ่มยา</div>
+      </button>
+      <button type="button" class="pipe-step" data-stage="semi">
+        <span class="pipe-day">ระยะที่ 4 • +7-10 วัน</span>
+        <div class="pipe-title">ใบเพสลาด (อัดกิ่งใหญ่)</div>
+        <div class="pipe-sub">15-5-20 SOP + Mg/B + คุมไรแดง</div>
+      </button>
     </div>
 
     <div class="presets">
@@ -255,6 +323,16 @@
             </div>
             <input id="inputFertGrams" type="range" min="0" max="2500" step="50" value="400" />
             <div id="fertOptimalHint" class="hint"></div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label for="inputSoilMed" class="lbl">ยา / อาหารเสริมทางดินควบคู่ (ราด/หว่านโคน)</label>
+            <select id="inputSoilMed">
+              <option value="trichoderma" selected>ไตรโคเดอร์มา + ฮิวมิกแอซิด (บูมรากขาว-ลดดินเค็ม-กันรากเน่า)</option>
+              <option value="fosetyl">ฟอสอีทิล-อะลูมิเนียม / เมทาแลกซิล (ป้องกัน-รักษาไฟทอปธอร่าช่วงฝนชุก)</option>
+              <option value="soil_insect">ฟิโพรนิลเม็ด / อิมีดาฯ ราดโคน (ป้องกันปลวก-ด้วงเจาะโคน)</option>
+              <option value="none">ใส่เฉพาะปุ๋ยหลัก (ไม่ใส่สารเสริมทางดิน)</option>
+            </select>
           </div>
         </section>
 
@@ -393,7 +471,28 @@
         long_thin:    { label: 'ยอดยืดกิ่งผอม (N เกิน/ขาด K-แสง)', leafMult: 0.92, trunkMult: 0.76, healthDelta: -16, rx: '🔬 วินิจฉัย: ได้ไนโตรเจนมากเกินและร่มทึบ — หยุด 25-7-7 ทันที! ตัดแต่งกิ่งบังแสงให้โปร่ง แล้วรีบอัด 15-5-20 SOP ช่วงใบเพสลาดเพื่อหยุดยืดและสูบแป้งมาขยายลำต้น-กิ่งประธานให้ใหญ่เท่าๆ กัน' }
       };
 
-      const STATE = { age: 3, weather: 'normal', stage: 'bud', symptom: 'normal', formula: '25-7-7', fertGrams: 400, waterLiters: 55 };
+      const SOIL_MED_META = {
+        trichoderma: { label: 'ไตรโคเดอร์มา + ฮิวมิกแอซิด', healthDelta: 5, trunkMult: 1.05, note: '🌱 ทางดินเสริม: ไตรโคเดอร์มา + ฮิวมิก ช่วยกระตุ้นรากฝอยขาว 360° ปลดปล่อยธาตุอาหารที่ตกค้าง และลดความเค็มปุ๋ยเคมี (ห้ามใช้ร่วมกับสารเคมีฆ่าเชื้อราในวันเดียวกัน)' },
+        fosetyl:     { label: 'ฟอสอีทิล-อะลูมิเนียม / เมทาแลกซิล', healthDelta: 2, trunkMult: 1.02, note: '🛡️ ยาทางดิน: ฟอสอีทิล-อะลูมิเนียม / เมทาแลกซิล ราดรอบโคนช่วงฝนตกชุกหรือพบแผลเยิ้ม เพื่อสกัดเชื้อราไฟทอปธอร่า (เว้นระยะ 7 วันก่อนเติมไตรโคเดอร์มา)' },
+        soil_insect: { label: 'ฟิโพรนิลเม็ด / อิมีดาฯ ราดโคน', healthDelta: 1, trunkMult: 1.0, note: '🐜 ยาแมลงทางดิน: คุมปลวก มด และด้วงหนวดยาวเจาะโคน-ราก ทำให้ท่อลำเลียงน้ำและปุ๋ยขึ้นสู่ยอดได้ต่อเนื่อง' },
+        none:        { label: 'ไม่ใส่สารเสริมทางดิน', healthDelta: 0, trunkMult: 1.0, note: 'ℹ️ ใส่เฉพาะปุ๋ยทางดินหลัก: ควรหมั่นตรวจรากฝอยและค่า pH ดิน (5.5–6.5) สม่ำเสมอ' }
+      };
+
+      const STORAGE_KEY = 'durian_sim_state_v2';
+      const DEFAULT_STATE = { age: 3, weather: 'normal', stage: 'bud', symptom: 'normal', soilMed: 'trichoderma', formula: '25-7-7', fertGrams: 400, waterLiters: 55 };
+      let STATE = loadSavedState();
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
+        } catch (e) {}
+        return Object.assign({}, DEFAULT_STATE);
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+      }
 
       function getOptimalTargets(age, weather, stage) {
         const baseHeight = Math.min(11.5, 0.9 + Math.pow(age, 0.72) * 1.45);
@@ -409,8 +508,9 @@
 
       function evaluateSimulation() {
         const targets = getOptimalTargets(STATE.age, STATE.weather, STATE.stage);
-        const stageInfo = STAGE_META[STATE.stage];
+        const stageInfo = STAGE_META[STATE.stage] || STAGE_META.bud;
         const symInfo = SYMPTOM_META[STATE.symptom] || SYMPTOM_META.normal;
+        const soilMedInfo = SOIL_MED_META[STATE.soilMed] || SOIL_MED_META.trichoderma;
         let formulaScore = 0.5, formulaNote = '', formulaStatus = 'ok';
 
         if (STATE.formula === 'none' || STATE.fertGrams === 0) {
@@ -452,8 +552,7 @@
         }
 
         const waterRatio = targets.optWater > 0 ? STATE.waterLiters / targets.optWater : 0;
-        let waterScore = 1.0, waterState = 'เหมาะสม', waterColorClass = 'text-ok', waterNote = '';
-        waterColorClass = 'txt-ok';
+        let waterScore = 1.0, waterState = 'เหมาะสม', waterColorClass = 'txt-ok', waterNote = '';
         if (STATE.waterLiters === 0) {
           waterScore = 0.15; waterState = 'ขาดน้ำรุนแรง'; waterColorClass = 'txt-err';
           waterNote = `ขาดน้ำ! ปุ๋ยไม่ละลาย รากไม่ดูดอาหาร แนะนำวันละ ~${targets.optWater} ลิตร`;
@@ -471,20 +570,20 @@
           waterNote = `น้ำแฉะเกินไปมาก เสี่ยงเชื้อราไฟทอปธอร่า (รากเน่าโคนเน่า) และปุ๋ยชะล้างทิ้ง`;
         }
 
-        const rawHealth = (formulaScore * 0.38 + doseScore * 0.30 + waterScore * 0.32) * 100 + symInfo.healthDelta;
+        const rawHealth = (formulaScore * 0.38 + doseScore * 0.30 + waterScore * 0.32) * 100 + symInfo.healthDelta + soilMedInfo.healthDelta;
         const healthIndex = Math.round(Math.max(10, Math.min(100, rawHealth)));
         const ageLeafFactor = Math.min(1.15, 0.72 + Math.pow(STATE.age, 0.4) * 0.16);
         const growthBoost = 0.65 + (healthIndex / 100) * 0.58;
         const leafLen = +(14.5 * ageLeafFactor * growthBoost * (STATE.formula === '15-0-0' || STATE.formula === '25-7-7' ? 1.07 : 1.0) * symInfo.leafMult).toFixed(1);
         const leafWid = +(4.8 * ageLeafFactor * growthBoost * (STATE.formula === '15-0-0' ? 1.09 : 1.0) * (STATE.symptom === 'small_narrow' ? 0.72 : symInfo.leafMult)).toFixed(1);
-        const trunkGrowthMult = (healthIndex / 100) * (STATE.formula === '15-5-20' ? 1.18 : 1.0) * symInfo.trunkMult;
+        const trunkGrowthMult = (healthIndex / 100) * (STATE.formula === '15-5-20' ? 1.18 : 1.0) * symInfo.trunkMult * soilMedInfo.trunkMult;
         const canopyActual = +(targets.baseCanopy * (0.85 + (healthIndex / 100) * 0.22)).toFixed(1);
         const heightActual = +(targets.baseHeight * (0.88 + (healthIndex / 100) * 0.18)).toFixed(1);
         const trunkActual = Math.round(targets.baseTrunkCirc * (0.85 + trunkGrowthMult * 0.20));
         const mainBranchDiam = +(trunkActual / Math.PI * 0.52).toFixed(1);
 
         return {
-          targets, stageInfo, symInfo, healthIndex, formulaStatus, formulaNote, doseNote,
+          targets, stageInfo, symInfo, soilMedInfo, healthIndex, formulaStatus, formulaNote, doseNote,
           waterState, waterColorClass, waterNote, waterRatio,
           leafLen, leafWid, canopyActual, heightActual, trunkActual, mainBranchDiam
         };
@@ -603,7 +702,7 @@
         wTag.textContent = sim.waterState;
         wTag.className = sim.waterColorClass;
 
-        document.querySelectorAll('.stage-btn').forEach(btn => {
+        document.querySelectorAll('.stage-btn, .pipe-step').forEach(btn => {
           btn.classList.toggle('active', btn.getAttribute('data-stage') === STATE.stage);
         });
 
@@ -632,17 +731,35 @@
           statusEl.textContent = 'ควรแก้ไข'; statusEl.className = 'status-pill bg-err';
         }
         document.getElementById('adviceBody').textContent = sim.formulaNote;
-        document.getElementById('adviceBullets').innerHTML = [sim.symInfo.rx, sim.doseNote, sim.waterNote].filter(Boolean).map(b => `<li>${b}</li>`).join('');
+        document.getElementById('adviceBullets').innerHTML = [sim.symInfo.rx, sim.soilMedInfo.note, sim.doseNote, sim.waterNote].filter(Boolean).map(b => `<li>${b}</li>`).join('');
+
+        const mixWarning = (STATE.stage === 'sword')
+          ? '⚠️ <strong>ข้อควรระวังการผสมถังระยะใบอ่อน:</strong> ห้ามผสมกำมะถันผง ไวท์ออยล์ หรือคอปเปอร์ เข้ากับปุ๋ยทางใบ/อะมิโนในถังเดียวกันเด็ดขาด เพราะจะทำให้ใบอ่อนไหม้ ให้ฉีดแยกวันหรือใช้สารเย็นแทน'
+          : '⚠️ <strong>กฎความปลอดภัยการผสมถัง:</strong> ทดสอบผสมในถังเล็กก่อนเสมอ ปรับ pH น้ำฉีดพ่นที่ 5.5–6.5 และห้ามราดไตรโคเดอร์มาพร้อมสารเคมีฆ่าเชื้อราทางดินในวันเดียวกัน (เว้นห่าง ≥ 7 วัน)';
+
         document.getElementById('sprayProtocolBox').innerHTML =
-          `<div style="font-weight:700;color:#0C2C1D;margin-bottom:4px;">🛡️ โปรแกรมปุ๋ย + ฉีดพ่นป้องกันแมลงควบคู่ (${sim.stageInfo.name})</div>` +
-          `<div><strong>🌱 จังหวะทางดิน:</strong> ${sim.stageInfo.soilTiming}</div>` +
-          `<div><strong>🐛 ศัตรูพืชเฝ้าระวัง:</strong> ${sim.stageInfo.targetPests}</div>` +
-          `<div><strong>💨 ยาป้องกันแมลง-โรค:</strong> ${sim.stageInfo.insectSpray}</div>` +
-          `<div><strong>🍃 ธาตุอาหารทางใบ:</strong> ${sim.stageInfo.foliarMix}</div>`;
+          `<div style="font-weight:700;color:#0C2C1D;">🛡️ แผนปฏิบัติการ 3 ช่องทางควบคู่ (${sim.stageInfo.name})</div>` +
+          `<div class="protocol-grid">` +
+            `<div class="proto-card soil"><div class="proto-title">1. ทางดิน (ปุ๋ย + ยา/สารเสริม)</div><div><strong>สูตรหลัก:</strong> ${sim.stageInfo.expectedFormula}</div><div><strong>เสริมทางดิน:</strong> ${sim.soilMedInfo.label}</div><div style="margin-top:3px;color:var(--muted);">${sim.stageInfo.soilTiming}</div></div>` +
+            `<div class="proto-card foliar"><div class="proto-title">2. ทางใบ (ปั้นใบยักษ์ &amp; กิ่งใหญ่)</div><div>${sim.stageInfo.foliarMix}</div></div>` +
+            `<div class="proto-card spray"><div class="proto-title">3. พ่นป้องกันแมลง-โรค</div><div><strong>ศัตรูเป้าหมาย:</strong> ${sim.stageInfo.targetPests}</div><div style="margin-top:3px;"><strong>ยาแนะนำ:</strong> ${sim.stageInfo.insectSpray}</div></div>` +
+          `</div>` +
+          `<div class="mix-alert">${mixWarning}</div>`;
 
         renderTreeSvg(sim);
         renderLeafSvg(sim);
         renderChart(sim);
+        saveState();
+      }
+
+      function hydrateInputsFromState() {
+        document.getElementById('inputAge').value = STATE.age;
+        document.getElementById('inputWeather').value = STATE.weather;
+        document.getElementById('inputSymptom').value = STATE.symptom;
+        document.getElementById('inputSoilMed').value = STATE.soilMed;
+        document.getElementById('inputFormula').value = STATE.formula;
+        document.getElementById('inputFertGrams').value = STATE.fertGrams;
+        document.getElementById('inputWater').value = STATE.waterLiters;
       }
 
       function applyOptimalForCurrentAge() {
@@ -650,27 +767,27 @@
         STATE.formula = STAGE_META[STATE.stage].expectedFormula;
         STATE.fertGrams = targets.optFert;
         STATE.waterLiters = targets.optWater;
-        document.getElementById('inputFormula').value = STATE.formula;
-        document.getElementById('inputFertGrams').value = STATE.fertGrams;
-        document.getElementById('inputWater').value = STATE.waterLiters;
+        hydrateInputsFromState();
         updateUI();
       }
 
       document.getElementById('inputAge').addEventListener('input', e => { STATE.age = parseFloat(e.target.value); updateUI(); });
       document.getElementById('inputWeather').addEventListener('change', e => { STATE.weather = e.target.value; updateUI(); });
       document.getElementById('inputSymptom').addEventListener('change', e => { STATE.symptom = e.target.value; updateUI(); });
+      document.getElementById('inputSoilMed').addEventListener('change', e => { STATE.soilMed = e.target.value; updateUI(); });
       document.getElementById('inputFormula').addEventListener('change', e => { STATE.formula = e.target.value; updateUI(); });
       document.getElementById('inputFertGrams').addEventListener('input', e => { STATE.fertGrams = parseInt(e.target.value, 10); updateUI(); });
       document.getElementById('inputWater').addEventListener('input', e => { STATE.waterLiters = parseInt(e.target.value, 10); updateUI(); });
-      document.querySelectorAll('.stage-btn').forEach(btn => btn.addEventListener('click', () => { STATE.stage = btn.getAttribute('data-stage'); applyOptimalForCurrentAge(); }));
+      document.querySelectorAll('.stage-btn, .pipe-step').forEach(btn => btn.addEventListener('click', () => { STATE.stage = btn.getAttribute('data-stage'); applyOptimalForCurrentAge(); }));
       document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => { STATE.age = parseFloat(btn.getAttribute('data-age')); document.getElementById('inputAge').value = STATE.age; applyOptimalForCurrentAge(); }));
       document.getElementById('btnAutoOptimal').addEventListener('click', applyOptimalForCurrentAge);
       document.getElementById('btnResetSim').addEventListener('click', () => {
-        STATE.age = 3; STATE.weather = 'normal'; STATE.stage = 'bud'; STATE.symptom = 'normal';
-        document.getElementById('inputAge').value = 3; document.getElementById('inputWeather').value = 'normal'; document.getElementById('inputSymptom').value = 'normal';
+        STATE = Object.assign({}, DEFAULT_STATE);
+        hydrateInputsFromState();
         applyOptimalForCurrentAge();
       });
 
+      hydrateInputsFromState();
       updateUI();
     })();
   </script>
