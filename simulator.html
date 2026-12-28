@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>จำลองการให้ปุ๋ย น้ำ อายุทุเรียน ขนาดต้นและใบ | สวนทุเรียนโปร</title>
+  <meta name="description" content="โปรแกรมจำลองการให้ปุ๋ย 4 ระยะ (9-3-3, 25-7-7, 15-0-0, 15-5-20 SOP) การให้น้ำ อายุทุเรียน ขนาดทรงพุ่ม ลำต้น-กิ่งประธาน และขนาดใบทุเรียน" />
+  <meta name="theme-color" content="#0C2C1D" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF8F3;
+      --card: #FFFFFF;
+      --ink: #13281D;
+      --muted: #526B5D;
+      --border: #DCE6DF;
+      --primary: #1B4332;
+      --primary-dark: #0C2C1D;
+      --gold: #D4A017;
+      --gold-soft: #FEF3C7;
+      --ok: #15803D;
+      --warn: #B45309;
+      --err: #B91C1C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Sarabun', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    h1, h2, .font-head { font-family: 'Prompt', 'Sarabun', sans-serif; }
+    .topbar {
+      background: var(--primary-dark);
+      color: #fff;
+      border-bottom: 3px solid var(--gold);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 213, 119, 0.45);
+      color: #F7D577;
+      text-decoration: none;
+      font-family: 'Prompt', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.06);
+    }
+    .nav-pill:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 40px; }
+    .header-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .header-row h1 { margin: 0; font-size: 1.35rem; color: var(--primary-dark); }
+    .header-row p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn:hover { opacity: 0.92; }
+    .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; }
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .preset-btn:hover { border-color: var(--primary); }
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 920px) { .grid-main { grid-template-columns: 5fr 7fr; } }
+    .col { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(12, 44, 29, 0.04);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .card-head h2 { margin: 0; font-size: 0.95rem; color: var(--primary-dark); }
+    .badge {
+      font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 8px;
+      background: var(--gold-soft); color: #78350F;
+    }
+    label.lbl { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+    .range-row { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    select {
+      width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--ink); font-family: inherit; font-size: 13px;
+    }
+    .stage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stage-btn {
+      text-align: left; padding: 8px 10px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--bg); cursor: pointer; font-family: inherit;
+    }
+    .stage-btn.active { border-color: var(--primary); background: #ECFDF5; }
+    .stage-btn .t { font-weight: 700; font-size: 12.5px; color: var(--primary-dark); }
+    .stage-btn .s { font-size: 11.5px; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; color: var(--primary-dark); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+    .visual-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 680px) { .visual-grid { grid-template-columns: 7fr 5fr; } }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .txt-ok { color: var(--ok); }
+    .txt-warn { color: var(--warn); }
+    .txt-err { color: var(--err); }
+    .status-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #fff; }
+    .bg-ok { background: var(--ok); }
+    .bg-warn { background: var(--warn); }
+    .bg-err { background: var(--err); }
+    ul.advice-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="font-head" style="font-weight:700;font-size:1rem;">สวนทุเรียนโปร • ห้องจำลองการเติบโต ปุ๋ย และน้ำ</div>
+      <nav class="nav-pills" aria-label="นำทาง">
+        <a class="nav-pill" href="./">← กลับระบบสวนทุเรียนโปร</a>
+        <a class="nav-pill" href="https://thawatsangk-tech.github.io/">← พอร์ทัลหลัก</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="header-row">
+      <div>
+        <h1>จำลองการให้ปุ๋ย น้ำ อายุทุเรียน ขนาดต้นและใบ</h1>
+        <p>ปรับอายุต้น ระยะใบ (9-3-3 → 25-7-7 → 15-0-0 → 15-5-20 SOP) และปริมาณน้ำ เพื่อประเมินทรงพุ่ม กิ่งประธาน และขนาดใบ</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="btnAutoOptimal" class="btn btn-primary">ปรับค่าเหมาะสมอัตโนมัติ</button>
+        <button type="button" id="btnResetSim" class="btn">รีเซ็ตค่าเริ่มต้น</button>
+      </div>
+    </div>
+
+    <div class="presets">
+      <span style="font-size:12.5px;font-weight:700;color:var(--muted);">ช่วงอายุแนะนำ:</span>
+      <button type="button" data-age="1" class="preset-btn">ต้นเล็ก 1 ปี</button>
+      <button type="button" data-age="3" class="preset-btn">ต้นรุ่น 3 ปี</button>
+      <button type="button" data-age="5" class="preset-btn">เริ่มให้ผล 5 ปี</button>
+      <button type="button" data-age="8" class="preset-btn">ต้นใหญ่ 8 ปี</button>
+      <button type="button" data-age="12" class="preset-btn">ต้นแม่พันธุ์ 12 ปี</button>
+    </div>
+
+    <div class="grid-main">
+      <!-- Left Controls -->
+      <div class="col">
+        <section class="card">
+          <div class="card-head">
+            <h2>1. อายุต้นทุเรียน &amp; สภาพอากาศ</h2>
+            <span id="ageBadge" class="badge">3.0 ปี</span>
+          </div>
+          <div class="range-row">
+            <label for="inputAge" style="color:var(--muted);">อายุทุเรียน (0.5 – 15 ปี)</label>
+            <strong id="ageLabel">3.0 ปี</strong>
+          </div>
+          <input id="inputAge" type="range" min="0.5" max="15" step="0.5" value="3" />
+          <div style="margin-top:12px;">
+            <label for="inputWeather" class="lbl">สภาพอากาศ / ความชื้นในแปลง</label>
+            <select id="inputWeather">
+              <option value="hot">แดดจัด / อากาศแห้งแล้ง (ระเหยน้ำสูง +25%)</option>
+              <option value="normal" selected>ปกติ / แดดสลับเมฆ (มาตรฐาน)</option>
+              <option value="rainy">ฝนตกชุก / ความชื้นสูง (ลดน้ำลง -45%)</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>2. ระยะใบ &amp; การให้ปุ๋ยทางดิน</h2>
+            <span style="font-size:12px;font-weight:700;color:var(--ok);">ดูใบเป็นหลัก 4 ระยะ</span>
+          </div>
+          <label class="lbl">ระยะใบปัจจุบัน (เลือกตามที่เห็นจริงบนต้น)</label>
+          <div class="stage-grid">
+            <button type="button" data-stage="mature" class="stage-btn">
+              <div class="t">1. ใบแก่จัด</div>
+              <div class="s">บูมราก • 9-3-3 / 6-3-3</div>
+            </button>
+            <button type="button" data-stage="bud" class="stage-btn">
+              <div class="t">2. เห็นตาไก่</div>
+              <div class="s">แบ่งเซลล์ • 25-7-7</div>
+            </button>
+            <button type="button" data-stage="sword" class="stage-btn">
+              <div class="t">3. ดาบ / หางปลาทู</div>
+              <div class="s">ขยายใบยักษ์ • 15-0-0</div>
+            </button>
+            <button type="button" data-stage="semi" class="stage-btn">
+              <div class="t">4. ใบเพสลาด</div>
+              <div class="s">อัดกิ่งใหญ่ • 15-5-20</div>
+            </button>
+          </div>
+
+          <label for="inputFormula" class="lbl">สูตรปุ๋ยที่จำลองใส่</label>
+          <select id="inputFormula">
+            <option value="9-3-3">9-3-3 หรือ 6-3-3 (อินทรีย์เคมี บูมราก-ฟื้นดิน)</option>
+            <option value="25-7-7" selected>25-7-7 (เร่งแตกยอด-แบ่งเซลล์ใบ)</option>
+            <option value="15-0-0">15-0-0 แคลเซียมไนเตรต (ขยายใบใหญ่แบสุดขีด)</option>
+            <option value="15-5-20">15-5-20 SOP (ล็อกใบหนา-สูบแป้งอัดกิ่งประธาน)</option>
+            <option value="16-16-16">16-16-16 (สูตรเสมอทั่วไป)</option>
+            <option value="none">งดใส่ปุ๋ย (0 กรัม)</option>
+          </select>
+
+          <div style="margin-top:12px;">
+            <div class="range-row">
+              <label for="inputFertGrams" style="color:var(--muted);">ปริมาณปุ๋ยต่อต้น/ครั้ง</label>
+              <strong id="fertGramsLabel">400 กรัม</strong>
+            </div>
+            <input id="inputFertGrams" type="range" min="0" max="2500" step="50" value="400" />
+            <div id="fertOptimalHint" class="hint"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>3. การให้น้ำ (ระบบมินิสปริงเกอร์)</h2>
+            <span id="waterStatusTag" style="font-size:12px;font-weight:700;">-</span>
+          </div>
+          <div class="range-row">
+            <label for="inputWater" style="color:var(--muted);">ปริมาณน้ำต่อต้น/วัน</label>
+            <strong id="waterLabel">55 ลิตร/วัน</strong>
+          </div>
+          <input id="inputWater" type="range" min="0" max="320" step="5" value="55" />
+          <div id="waterOptimalHint" class="hint"></div>
+        </section>
+      </div>
+
+      <!-- Right Visuals -->
+      <div class="col">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-lbl">ความสูง / ทรงพุ่ม</div>
+            <div id="kpiCanopy" class="kpi-val">-</div>
+            <div class="kpi-sub">สูง / กว้างทรงพุ่ม</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">กิ่งประธาน / โคนต้น</div>
+            <div id="kpiTrunk" class="kpi-val">-</div>
+            <div class="kpi-sub">กิ่งประธาน Ø / รอบโคน</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">ขนาดใบจำลอง (ย×ก)</div>
+            <div id="kpiLeaf" class="kpi-val">-</div>
+            <div id="kpiLeafSub" class="kpi-sub">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">ดัชนีความสมบูรณ์</div>
+            <div id="kpiHealth" class="kpi-val">-</div>
+            <div id="kpiHealthSub" class="kpi-sub">-</div>
+          </div>
+        </div>
+
+        <div class="visual-grid">
+          <section class="card" style="display:flex;flex-direction:column;">
+            <div class="card-head">
+              <h2>ภาพจำลองโครงสร้างต้นและราก</h2>
+              <span id="treePhaseText" style="font-size:12px;color:var(--muted);">-</span>
+            </div>
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+              <svg id="treeSvg" viewBox="0 0 360 280" style="width:100%;max-width:360px;height:auto;" role="img" aria-label="ภาพจำลองต้นทุเรียน"></svg>
+            </div>
+          </section>
+
+          <section class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div class="card-head">
+              <h2>จำลองขนาดและสีใบ</h2>
+              <span id="leafQualityBadge" style="font-size:12px;font-weight:700;">-</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;">
+              <svg id="leafSvg" viewBox="0 0 220 190" style="width:100%;max-width:220px;height:auto;" role="img" aria-label="ภาพจำลองขนาดใบทุเรียน"></svg>
+            </div>
+            <div id="leafMetricsText" style="font-size:12px;color:var(--muted);text-align:center;padding-top:8px;border-top:1px solid var(--border);">-</div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>ผลการวิเคราะห์การจัดการปุ๋ยและน้ำ</h2>
+            <span id="adviceStatus" class="status-pill bg-ok">-</span>
+          </div>
+          <p id="adviceBody" style="margin:0;font-size:13.5px;color:var(--muted);"></p>
+          <ul id="adviceBullets" class="advice-list"></ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>คาดการณ์ขนาดทรงพุ่มใน 12 เดือน</h2>
+              <div style="font-size:12px;color:var(--muted);">เส้นทึบ: แผนที่ตั้งค่าปัจจุบัน • เส้นประ: มาตรฐาน 4 ระยะ</div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <svg id="chartSvg" viewBox="0 0 560 190" style="width:100%;min-width:340px;height:auto;" role="img" aria-label="กราฟคาดการณ์การเติบโต 12 เดือน"></svg>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STAGE_META = {
+        mature: { name: '1. ใบแก่จัด', expectedFormula: '9-3-3', leafColor: '#1B4D2E', flushColor: '#1B4D2E', tipNote: 'รากฝอยเริ่มเดิน เหมาะกับ 9-3-3 / 6-3-3 บูมรากและล้างดินเค็ม' },
+        bud:    { name: '2. เห็นตาไก่', expectedFormula: '25-7-7', leafColor: '#22623B', flushColor: '#7CB342', tipNote: 'ตาไก่เริ่มแทง ใช้ 25-7-7 ครั้งเดียวเพื่อแบ่งเซลล์ใบสูงสุด' },
+        sword:  { name: '3. ดาบ / หางปลาทู', expectedFormula: '15-0-0', leafColor: '#2B6E44', flushColor: '#9CCC65', tipNote: 'ใบอ่อนเริ่มคลี่ ใช้ 15-0-0 ขยายใบใหญ่แบสุดขีด + Ca สร้างผนังเซลล์' },
+        semi:   { name: '4. ใบเพสลาด', expectedFormula: '15-5-20', leafColor: '#2E7D32', flushColor: '#558B2F', tipNote: 'ใบเริ่มหนา ใช้ 15-5-20 SOP สูบแป้งอัดลำต้นและกิ่งประธานใหญ่' }
+      };
+
+      const STATE = { age: 3, weather: 'normal', stage: 'bud', formula: '25-7-7', fertGrams: 400, waterLiters: 55 };
+
+      function getOptimalTargets(age, weather, stage) {
+        const baseHeight = Math.min(11.5, 0.9 + Math.pow(age, 0.72) * 1.45);
+        const baseCanopy = Math.min(9.5, 0.7 + Math.pow(age, 0.75) * 1.25);
+        const baseTrunkCirc = Math.min(165, 8 + Math.pow(age, 0.85) * 14.5);
+        let optFert = Math.round((70 + age * 115) / 50) * 50;
+        if (age >= 10) optFert = Math.round((1200 + (age - 10) * 80) / 50) * 50;
+        if (stage === 'mature') optFert = Math.round(optFert * 1.25 / 50) * 50;
+        const weatherMult = weather === 'hot' ? 1.25 : (weather === 'rainy' ? 0.55 : 1.0);
+        const optWater = Math.max(5, Math.round(((12 + Math.pow(age, 1.05) * 18) * weatherMult) / 5) * 5);
+        return { baseHeight, baseCanopy, baseTrunkCirc, optFert, optWater };
+      }
+
+      function evaluateSimulation() {
+        const targets = getOptimalTargets(STATE.age, STATE.weather, STATE.stage);
+        const stageInfo = STAGE_META[STATE.stage];
+        let formulaScore = 0.5, formulaNote = '', formulaStatus = 'ok';
+
+        if (STATE.formula === 'none' || STATE.fertGrams === 0) {
+          formulaScore = 0.25; formulaStatus = 'warn';
+          formulaNote = 'ไม่ได้ใส่ปุ๋ยในรอบนี้: ใบชุดใหม่จะเล็กลง ความหนาใบน้อย และกิ่งประธานขยายช้า';
+        } else if (STATE.formula === stageInfo.expectedFormula) {
+          formulaScore = 1.0; formulaStatus = 'ok';
+          formulaNote = `ตรงระยะใบ 100%: ใช้ ${STATE.formula} ในระยะ ${stageInfo.name} (${stageInfo.tipNote})`;
+        } else if (STATE.formula === '16-16-16') {
+          formulaScore = 0.72; formulaStatus = 'warn';
+          formulaNote = `ใส่ 16-16-16 พอใช้ได้ทั่วไป แต่สู้การใช้สูตรเฉพาะระยะ (${stageInfo.expectedFormula}) ไม่ได้`;
+        } else if (STATE.stage === 'semi' && STATE.formula === '25-7-7') {
+          formulaScore = 0.35; formulaStatus = 'danger';
+          formulaNote = 'ระวัง! ระยะใบเพสลาดไม่ควรอัด 25-7-7 เพราะไนโตรเจนสูงจะกระตุ้นแตกใบอ่อนซ้อน กิ่งไม่สะสมแป้ง และล่อเพลี้ย';
+        } else if (STATE.stage === 'mature' && STATE.formula === '15-5-20') {
+          formulaScore = 0.45; formulaStatus = 'warn';
+          formulaNote = 'ระยะใบแก่จัดควรใช้ 9-3-3 หรือ 6-3-3 เพื่อบูมรากฝอยก่อน หากใส่ 15-5-20 เร็วเกินไปรากยังดูดซึมไม่เต็มที่';
+        } else {
+          formulaScore = 0.62; formulaStatus = 'warn';
+          formulaNote = `สูตร ${STATE.formula} ไม่ตรงกับระยะ ${stageInfo.name} (ที่เหมาะสมที่สุดคือ ${stageInfo.expectedFormula})`;
+        }
+
+        const fertRatio = targets.optFert > 0 ? STATE.fertGrams / targets.optFert : 0;
+        let doseScore = 1.0, doseNote = '';
+        if (STATE.fertGrams === 0) {
+          doseScore = 0.25;
+        } else if (fertRatio < 0.55) {
+          doseScore = 0.55 + fertRatio * 0.4;
+          doseNote = `ปริมาณปุ๋ยน้อยกว่าเกณฑ์ (แนะนำ ~${targets.optFert.toLocaleString()} ก./ต้น)`;
+        } else if (fertRatio <= 1.3) {
+          doseScore = 1.0 - Math.abs(1 - fertRatio) * 0.15;
+          doseNote = `ปริมาณปุ๋ยเหมาะสมกับอายุต้น (เกณฑ์แนะนำ ~${targets.optFert.toLocaleString()} ก./ต้น)`;
+        } else if (fertRatio <= 1.75) {
+          doseScore = 0.55;
+          doseNote = `ใส่ปุ๋ยค่อนข้างมากเกินเกณฑ์ (${Math.round(fertRatio * 100)}%) เสี่ยงดินเค็มและปลายใบไหม้`;
+        } else {
+          doseScore = 0.2;
+          doseNote = `อันตราย! ปุ๋ยเกินขนาดมาก (${Math.round(fertRatio * 100)}%) เสี่ยงรากฝอยไหม้และใบร่วง`;
+        }
+
+        const waterRatio = targets.optWater > 0 ? STATE.waterLiters / targets.optWater : 0;
+        let waterScore = 1.0, waterState = 'เหมาะสม', waterColorClass = 'txt-ok', waterNote = '';
+        if (STATE.waterLiters === 0) {
+          waterScore = 0.15; waterState = 'ขาดน้ำรุนแรง'; waterColorClass = 'txt-err';
+          waterNote = `ขาดน้ำ! ปุ๋ยไม่ละลาย รากไม่ดูดอาหาร แนะนำวันละ ~${targets.optWater} ลิตร`;
+        } else if (waterRatio < 0.6) {
+          waterScore = 0.45 + waterRatio * 0.4; waterState = 'น้ำน้อยไป'; waterColorClass = 'txt-warn';
+          waterNote = `น้ำน้อยกว่าเกณฑ์ (แนะนำ ~${targets.optWater} ลิตร/วัน) ใบจะหดเล็กลงและตาไก่เดินช้า`;
+        } else if (waterRatio <= 1.3) {
+          waterScore = 1.0 - Math.abs(1 - waterRatio) * 0.12; waterState = 'น้ำพอดี'; waterColorClass = 'txt-ok';
+          waterNote = `ความชื้นดินพอดี (เกณฑ์ ~${targets.optWater} ลิตร/วัน) รากเดินดีและละลายปุ๋ยได้เต็มที่`;
+        } else if (waterRatio <= 1.7) {
+          waterScore = 0.58; waterState = 'ชื้นแฉะ'; waterColorClass = 'txt-warn';
+          waterNote = `ให้น้ำมากเกินเกณฑ์ (แนะนำ ~${targets.optWater} ลิตร/วัน) ออกซิเจนในดินลดลง`;
+        } else {
+          waterScore = 0.25; waterState = 'แฉะเสี่ยงรากเน่า'; waterColorClass = 'txt-err';
+          waterNote = `น้ำแฉะเกินไปมาก เสี่ยงเชื้อราไฟทอปธอร่า (รากเน่าโคนเน่า) และปุ๋ยชะล้างทิ้ง`;
+        }
+
+        const healthIndex = Math.round(Math.max(10, Math.min(100, (formulaScore * 0.38 + doseScore * 0.30 + waterScore * 0.32) * 100)));
+        const ageLeafFactor = Math.min(1.15, 0.72 + Math.pow(STATE.age, 0.4) * 0.16);
+        const growthBoost = 0.65 + (healthIndex / 100) * 0.58;
+        const leafLen = +(14.5 * ageLeafFactor * growthBoost * (STATE.formula === '15-0-0' || STATE.formula === '25-7-7' ? 1.07 : 1.0)).toFixed(1);
+        const leafWid = +(4.8 * ageLeafFactor * growthBoost * (STATE.formula === '15-0-0' ? 1.09 : 1.0)).toFixed(1);
+        const trunkGrowthMult = (healthIndex / 100) * (STATE.formula === '15-5-20' ? 1.18 : 1.0);
+        const canopyActual = +(targets.baseCanopy * (0.85 + (healthIndex / 100) * 0.22)).toFixed(1);
+        const heightActual = +(targets.baseHeight * (0.88 + (healthIndex / 100) * 0.18)).toFixed(1);
+        const trunkActual = Math.round(targets.baseTrunkCirc * (0.85 + trunkGrowthMult * 0.20));
+        const mainBranchDiam = +(trunkActual / Math.PI * 0.52).toFixed(1);
+
+        return {
+          targets, stageInfo, healthIndex, formulaStatus, formulaNote, doseNote,
+          waterState, waterColorClass, waterNote, waterRatio,
+          leafLen, leafWid, canopyActual, heightActual, trunkActual, mainBranchDiam
+        };
+      }
+
+      function renderTreeSvg(sim) {
+        const svg = document.getElementById('treeSvg');
+        const scale = Math.min(1.0, 0.42 + (sim.heightActual / 11.5) * 0.58);
+        const canopyRx = Math.round(48 + scale * 78);
+        const canopyRy = Math.round(38 + scale * 62);
+        const trunkH = Math.round(42 + scale * 58);
+        const trunkW = Math.round(8 + scale * 16);
+        const cy = 205 - trunkH - canopyRy * 0.55;
+        const soilColor = sim.waterRatio < 0.6 ? '#B08968' : (sim.waterRatio > 1.45 ? '#3E2723' : '#6F4E37');
+        const rootSpread = Math.round(canopyRx * 0.85);
+        const leafMain = sim.healthIndex < 45 ? '#7D8B4E' : sim.stageInfo.leafColor;
+        const leafFlush = sim.healthIndex < 45 ? '#9E9D24' : sim.stageInfo.flushColor;
+
+        svg.innerHTML = `
+          <path d="M20 212 Q180 198 340 212 L340 268 L20 268 Z" fill="${soilColor}" opacity="0.22" />
+          <path d="M25 212 Q180 198 335 212" fill="none" stroke="${soilColor}" stroke-width="3" />
+          <g stroke="${soilColor}" stroke-width="2.2" fill="none" opacity="0.85">
+            <path d="M180 208 C172 225, ${180 - rootSpread * 0.4} 230, ${180 - rootSpread} 236" />
+            <path d="M180 208 C188 225, ${180 + rootSpread * 0.4} 230, ${180 + rootSpread} 236" />
+            <path d="M180 210 C176 232, ${180 - rootSpread * 0.25} 245, ${180 - rootSpread * 0.65} 252" />
+            <path d="M180 210 C184 232, ${180 + rootSpread * 0.25} 245, ${180 + rootSpread * 0.65} 252" />
+            <line x1="180" y1="208" x2="180" y2="258" stroke-width="3.2" />
+          </g>
+          <path d="M${180 - trunkW * 0.65} 210 L${180 - trunkW * 0.35} ${210 - trunkH} L${180 + trunkW * 0.35} ${210 - trunkH} L${180 + trunkW * 0.65} 210 Z" fill="#6D4C41" />
+          <path d="M180 ${210 - trunkH * 0.55} Q${180 - canopyRx * 0.45} ${210 - trunkH * 0.72} ${180 - canopyRx * 0.62} ${210 - trunkH * 0.85}" stroke="#5D4037" stroke-width="${Math.max(3, trunkW * 0.32)}" stroke-linecap="round" fill="none" />
+          <path d="M180 ${210 - trunkH * 0.62} Q${180 + canopyRx * 0.45} ${210 - trunkH * 0.78} ${180 + canopyRx * 0.62} ${210 - trunkH * 0.90}" stroke="#5D4037" stroke-width="${Math.max(3, trunkW * 0.32)}" stroke-linecap="round" fill="none" />
+          <ellipse cx="${180 - canopyRx * 0.35}" cy="${cy + 12}" rx="${canopyRx * 0.65}" ry="${canopyRy * 0.72}" fill="${leafMain}" opacity="0.92" />
+          <ellipse cx="${180 + canopyRx * 0.35}" cy="${cy + 12}" rx="${canopyRx * 0.65}" ry="${canopyRy * 0.72}" fill="${leafMain}" opacity="0.92" />
+          <ellipse cx="180" cy="${cy - 4}" rx="${canopyRx * 0.82}" ry="${canopyRy * 0.88}" fill="${leafMain}" />
+          <circle cx="${180 - canopyRx * 0.55}" cy="${cy - 6}" r="${Math.max(7, canopyRx * 0.14)}" fill="${leafFlush}" opacity="0.95" />
+          <circle cx="${180 + canopyRx * 0.55}" cy="${cy - 6}" r="${Math.max(7, canopyRx * 0.14)}" fill="${leafFlush}" opacity="0.95" />
+          <circle cx="180" cy="${cy - canopyRy * 0.68}" r="${Math.max(8, canopyRx * 0.16)}" fill="${leafFlush}" opacity="0.95" />
+          <text x="180" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#13281D">ทรงพุ่ม ${sim.canopyActual} ม. • สูง ${sim.heightActual} ม.</text>
+          <text x="180" y="274" text-anchor="middle" font-size="12" fill="#13281D">โคนต้นรอบวง ${sim.trunkActual} ซม. | กิ่งประธาน Ø ${sim.mainBranchDiam} ซม.</text>
+        `;
+      }
+
+      function renderLeafSvg(sim) {
+        const svg = document.getElementById('leafSvg');
+        const lenPx = Math.min(136, Math.max(66, sim.leafLen * 5.2));
+        const widPx = Math.min(72, Math.max(24, sim.leafWid * 6.8));
+        const startY = Math.round((160 - lenPx) / 2) + 12;
+        const endY = startY + lenPx;
+        const midY = (startY + endY) / 2;
+        const cx = 110;
+        const leafColor = sim.healthIndex < 45 ? '#7D8B4E' : sim.stageInfo.leafColor;
+
+        svg.innerHTML = `
+          <path d="M${cx} ${startY} C${cx + widPx * 0.72} ${startY + lenPx * 0.25}, ${cx + widPx * 0.68} ${startY + lenPx * 0.72}, ${cx} ${endY}
+                   C${cx - widPx * 0.68} ${startY + lenPx * 0.72}, ${cx - widPx * 0.72} ${startY + lenPx * 0.25}, ${cx} ${startY} Z"
+                fill="${leafColor}" stroke="#143620" stroke-width="1.5" />
+          <line x1="${cx}" y1="${startY + 4}" x2="${cx}" y2="${endY + 14}" stroke="#D8F3DC" stroke-width="2" stroke-linecap="round" />
+          <path d="M${cx} ${midY - 14} Q${cx + widPx * 0.24} ${midY - 18} ${cx + widPx * 0.36} ${midY - 26}" stroke="#B7E4C7" stroke-width="1.2" fill="none" />
+          <path d="M${cx} ${midY - 14} Q${cx - widPx * 0.24} ${midY - 18} ${cx - widPx * 0.36} ${midY - 26}" stroke="#B7E4C7" stroke-width="1.2" fill="none" />
+          <path d="M${cx} ${midY + 6} Q${cx + widPx * 0.26} ${midY + 2} ${cx + widPx * 0.38} ${midY - 6}" stroke="#B7E4C7" stroke-width="1.2" fill="none" />
+          <path d="M${cx} ${midY + 6} Q${cx - widPx * 0.26} ${midY + 2} ${cx - widPx * 0.38} ${midY - 6}" stroke="#B7E4C7" stroke-width="1.2" fill="none" />
+          <text x="${cx}" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#13281D">ยาว ${sim.leafLen} × กว้าง ${sim.leafWid} ซม.</text>
+        `;
+      }
+
+      function renderChart(sim) {
+        const svg = document.getElementById('chartSvg');
+        const months = 12, padL = 44, padR = 16, padT = 18, padB = 28;
+        const w = 560 - padL - padR, h = 190 - padT - padB;
+        const base = sim.targets.baseCanopy;
+        const optGain = Math.max(0.25, 1.35 - STATE.age * 0.06);
+        const curFactor = 0.25 + (sim.healthIndex / 100) * 0.85;
+        const optPts = [], curPts = [];
+        for (let m = 0; m <= months; m++) {
+          optPts.push(base + optGain * (m / months));
+          curPts.push(base + optGain * curFactor * (m / months));
+        }
+        const minY = Math.floor(base * 10) / 10;
+        const maxY = Math.ceil((base + optGain + 0.2) * 10) / 10;
+        const spanY = Math.max(0.5, maxY - minY);
+        const toX = m => padL + (m / months) * w;
+        const toY = v => padT + h - ((v - minY) / spanY) * h;
+        const pathOpt = optPts.map((v, i) => (i === 0 ? 'M' : 'L') + toX(i).toFixed(1) + ' ' + toY(v).toFixed(1)).join(' ');
+        const pathCur = curPts.map((v, i) => (i === 0 ? 'M' : 'L') + toX(i).toFixed(1) + ' ' + toY(v).toFixed(1)).join(' ');
+
+        let gridLines = '';
+        for (let k = 0; k <= 3; k++) {
+          const val = minY + (spanY * k) / 3, y = toY(val);
+          gridLines += `<line x1="${padL}" y1="${y}" x2="${padL + w}" y2="${y}" stroke="#DCE6DF" />`;
+          gridLines += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="#526B5D">${val.toFixed(1)}ม.</text>`;
+        }
+        let xTicks = '';
+        [0, 3, 6, 9, 12].forEach(m => {
+          xTicks += `<text x="${toX(m)}" y="184" text-anchor="middle" font-size="12" fill="#526B5D">ด.${m}</text>`;
+        });
+        svg.innerHTML = `
+          ${gridLines}${xTicks}
+          <path d="${pathOpt}" fill="none" stroke="#D4A017" stroke-width="2" stroke-dasharray="5 4" />
+          <path d="${pathCur}" fill="none" stroke="#1B4332" stroke-width="3" stroke-linecap="round" />
+          <circle cx="${toX(12)}" cy="${toY(curPts[12])}" r="4.5" fill="#1B4332" />
+          <text x="${toX(12) - 4}" y="${toY(curPts[12]) - 8}" text-anchor="end" font-size="12" font-weight="700" fill="#1B4332">${curPts[12].toFixed(2)} ม.</text>
+        `;
+      }
+
+      function updateUI() {
+        const sim = evaluateSimulation();
+        document.getElementById('ageBadge').textContent = STATE.age.toFixed(1) + ' ปี';
+        const agePhase = STATE.age < 1.5 ? 'ต้นเล็กตั้งตัว' : (STATE.age < 4 ? 'ต้นรุ่นสร้างทรงพุ่ม' : (STATE.age < 7 ? 'เริ่มให้ผลผลิต' : 'ต้นใหญ่เต็มวัย'));
+        document.getElementById('ageLabel').textContent = `${STATE.age.toFixed(1)} ปี (${agePhase})`;
+        document.getElementById('fertGramsLabel').textContent = `${STATE.fertGrams.toLocaleString()} กรัม`;
+        document.getElementById('waterLabel').textContent = `${STATE.waterLiters} ลิตร/วัน`;
+        document.getElementById('fertOptimalHint').textContent = `เกณฑ์แนะนำตามอายุ: ~${sim.targets.optFert.toLocaleString()} กรัม/ต้น/รอบ (สูตร ${sim.stageInfo.expectedFormula})`;
+        document.getElementById('waterOptimalHint').textContent = `เกณฑ์แนะนำตามทรงพุ่ม/อากาศ: ~${sim.targets.optWater} ลิตร/ต้น/วัน`;
+
+        const wTag = document.getElementById('waterStatusTag');
+        wTag.textContent = sim.waterState;
+        wTag.className = sim.waterColorClass;
+
+        document.querySelectorAll('.stage-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-stage') === STATE.stage);
+        });
+
+        document.getElementById('kpiCanopy').textContent = `${sim.heightActual} / ${sim.canopyActual} ม.`;
+        document.getElementById('kpiTrunk').textContent = `${sim.mainBranchDiam} / ${sim.trunkActual} ซม.`;
+        document.getElementById('kpiLeaf').textContent = `${sim.leafLen} × ${sim.leafWid} ซม.`;
+        document.getElementById('kpiLeafSub').textContent = sim.leafLen >= 20 ? 'ใบใหญ่แบเต็มที่' : (sim.leafLen >= 16 ? 'ใบขนาดมาตรฐาน' : 'ใบเล็ก/ต้นเล็ก');
+
+        const healthEl = document.getElementById('kpiHealth');
+        healthEl.textContent = `${sim.healthIndex}%`;
+        healthEl.className = 'kpi-val ' + (sim.healthIndex >= 80 ? 'txt-ok' : (sim.healthIndex >= 55 ? 'txt-warn' : 'txt-err'));
+        document.getElementById('kpiHealthSub').textContent = sim.healthIndex >= 80 ? 'สมบูรณ์มาก' : (sim.healthIndex >= 55 ? 'ปานกลาง' : 'เสี่ยงชะงัก');
+
+        document.getElementById('treePhaseText').textContent = sim.stageInfo.name;
+        const lqBadge = document.getElementById('leafQualityBadge');
+        lqBadge.textContent = sim.healthIndex >= 80 ? 'ใบหนา-เขียวมัน' : (sim.healthIndex >= 55 ? 'ใบปานกลาง' : 'ใบเล็ก/ซีด');
+        lqBadge.className = sim.healthIndex >= 80 ? 'txt-ok' : (sim.healthIndex >= 55 ? 'txt-warn' : 'txt-err');
+        document.getElementById('leafMetricsText').textContent = `พื้นที่ใบ ~${(sim.leafLen * sim.leafWid * 0.68).toFixed(0)} ตร.ซม. • ${sim.stageInfo.name}`;
+
+        const statusEl = document.getElementById('adviceStatus');
+        if (sim.healthIndex >= 80 && sim.formulaStatus === 'ok') {
+          statusEl.textContent = 'เหมาะสมมาก'; statusEl.className = 'status-pill bg-ok';
+        } else if (sim.healthIndex >= 55 && sim.formulaStatus !== 'danger') {
+          statusEl.textContent = 'ควรปรับเล็กน้อย'; statusEl.className = 'status-pill bg-warn';
+        } else {
+          statusEl.textContent = 'ควรแก้ไข'; statusEl.className = 'status-pill bg-err';
+        }
+        document.getElementById('adviceBody').textContent = sim.formulaNote;
+        document.getElementById('adviceBullets').innerHTML = [sim.doseNote, sim.waterNote].filter(Boolean).map(b => `<li>${b}</li>`).join('');
+
+        renderTreeSvg(sim);
+        renderLeafSvg(sim);
+        renderChart(sim);
+      }
+
+      function applyOptimalForCurrentAge() {
+        const targets = getOptimalTargets(STATE.age, STATE.weather, STATE.stage);
+        STATE.formula = STAGE_META[STATE.stage].expectedFormula;
+        STATE.fertGrams = targets.optFert;
+        STATE.waterLiters = targets.optWater;
+        document.getElementById('inputFormula').value = STATE.formula;
+        document.getElementById('inputFertGrams').value = STATE.fertGrams;
+        document.getElementById('inputWater').value = STATE.waterLiters;
+        updateUI();
+      }
+
+      document.getElementById('inputAge').addEventListener('input', e => { STATE.age = parseFloat(e.target.value); updateUI(); });
+      document.getElementById('inputWeather').addEventListener('change', e => { STATE.weather = e.target.value; updateUI(); });
+      document.getElementById('inputFormula').addEventListener('change', e => { STATE.formula = e.target.value; updateUI(); });
+      document.getElementById('inputFertGrams').addEventListener('input', e => { STATE.fertGrams = parseInt(e.target.value, 10); updateUI(); });
+      document.getElementById('inputWater').addEventListener('input', e => { STATE.waterLiters = parseInt(e.target.value, 10); updateUI(); });
+      document.querySelectorAll('.stage-btn').forEach(btn => btn.addEventListener('click', () => { STATE.stage = btn.getAttribute('data-stage'); applyOptimalForCurrentAge(); }));
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => { STATE.age = parseFloat(btn.getAttribute('data-age')); document.getElementById('inputAge').value = STATE.age; applyOptimalForCurrentAge(); }));
+      document.getElementById('btnAutoOptimal').addEventListener('click', applyOptimalForCurrentAge);
+      document.getElementById('btnResetSim').addEventListener('click', () => {
+        STATE.age = 3; STATE.weather = 'normal'; STATE.stage = 'bud';
+        document.getElementById('inputAge').value = 3; document.getElementById('inputWeather').value = 'normal';
+        applyOptimalForCurrentAge();
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
