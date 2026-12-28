@@ -228,6 +228,16 @@
             </button>
           </div>
 
+          <label for="inputSymptom" class="lbl" style="margin-top:2px;">วิเคราะห์อาการใบที่สังเกตเห็นจริง</label>
+          <select id="inputSymptom" style="margin-bottom:10px;">
+            <option value="normal" selected>ใบสมบูรณ์ปกติ (พร้อมปั้นใบใหญ่-กิ่งประธานใหญ่)</option>
+            <option value="small_narrow">ใบเล็ก แคบ เรียว ยอดสั้น (สงสัยขาด Zn / รากไม่เดิน)</option>
+            <option value="curled_cup">ใบห่อตั้ง / ม้วนไม่กางแบ (ขาดน้ำ / ร้อนจัด / ไรแดง)</option>
+            <option value="pale_veins">ใบเหลืองซีดระหว่างเส้นใบ (สงสัยขาด Mg / Fe)</option>
+            <option value="burnt_tips">ปลายใบไหม้ / ขอบใบแห้ง (ปุ๋ยเค็ม / รากเสีย)</option>
+            <option value="long_thin">ยอดยืดข้อห่าง กิ่งผอม-ใบไม่หนา (N เกิน / ขาด K-แสง)</option>
+          </select>
+
           <label for="inputFormula" class="lbl">สูตรปุ๋ยที่จำลองใส่</label>
           <select id="inputFormula">
             <option value="9-3-3">9-3-3 หรือ 6-3-3 (อินทรีย์เคมี บูมราก-ฟื้นดิน)</option>
@@ -345,7 +355,16 @@
         semi:   { name: '4. ใบเพสลาด', expectedFormula: '15-5-20', leafColor: '#2E7D32', flushColor: '#558B2F', tipNote: 'ใบเริ่มหนา ใช้ 15-5-20 SOP สูบแป้งอัดลำต้นและกิ่งประธานใหญ่' }
       };
 
-      const STATE = { age: 3, weather: 'normal', stage: 'bud', formula: '25-7-7', fertGrams: 400, waterLiters: 55 };
+      const SYMPTOM_META = {
+        normal:       { label: 'ใบสมบูรณ์ปกติ', leafMult: 1.0, trunkMult: 1.0, healthDelta: 0, rx: '✅ ใบปกติ: เดินปุ๋ย 4 ระยะตรงตามใบ + พ่น Zn/Mg/สาหร่ายช่วงหางปลาทู จะได้ใบใหญ่แบกว้างและกิ่งประธานขยายไวที่สุด' },
+        small_narrow: { label: 'ใบเล็กแคบ (ขาด Zn/รากชะงัก)', leafMult: 0.78, trunkMult: 0.88, healthDelta: -14, rx: '🔬 วินิจฉัย: ขาดสังกะสี (Zn) หรือรากฝอยไม่เดิน — แก้โดยพ่น Zn-EDTA + สาหร่าย/อะมิโน 2 รอบ (ห่าง 7 วัน) เช็ก pH ดิน (5.5–6.5) และใช้ 9-3-3 บูมรากก่อนเข้า 15-0-0' },
+        curled_cup:   { label: 'ใบห่อไม่กาง (ขาดน้ำ/ไรแดง)', leafMult: 0.84, trunkMult: 0.90, healthDelta: -12, rx: '🔬 วินิจฉัย: ขาดความชื้นสัมพัทธ์หรือไรแดงเข้าทำลาย — เพิ่มน้ำ 15–20% ส่องใต้ใบหาไรแดง (พ่นกำมะถัน/อะบาเม็กตินหากพบ) และพ่น Ca-Mg-Zn ช่วยใบคลี่แบ' },
+        pale_veins:   { label: 'ใบเหลืองระหว่างเส้นใบ (ขาด Mg/Fe)', leafMult: 0.86, trunkMult: 0.86, healthDelta: -15, rx: '🔬 วินิจฉัย: ขาดแมกนีเซียม (Mg) / เหล็ก (Fe) ทำให้สร้างคลอโรฟิลล์ได้น้อย — พ่น Mg-EDTA + Fe + อะมิโนทางใบ และเติม 15-0-0 ทางดินเพื่อเร่งใบเขียวเข้มมัน' },
+        burnt_tips:   { label: 'ปลายใบไหม้ (ปุ๋ยเค็ม/รากเสีย)', leafMult: 0.80, trunkMult: 0.80, healthDelta: -22, rx: '🔬 วินิจฉัย: ดินเค็มจากปุ๋ยสะสมหรือดินแฉะรากไหม้ — งดปุ๋ยเคมี 7–10 วัน อัดน้ำล้างดิน ใช้ 9-3-3/6-3-3 อินทรีย์เคมี + ไตรโคเดอร์มาฟื้นรากขาว' },
+        long_thin:    { label: 'ยอดยืดกิ่งผอม (N เกิน/ขาด K-แสง)', leafMult: 0.92, trunkMult: 0.76, healthDelta: -16, rx: '🔬 วินิจฉัย: ได้ไนโตรเจนมากเกินและร่มทึบ — หยุด 25-7-7 ทันที! ตัดแต่งกิ่งบังแสงให้โปร่ง แล้วรีบอัด 15-5-20 SOP ช่วงใบเพสลาดเพื่อหยุดยืดและสูบแป้งมาขยายลำต้น-กิ่งประธานให้ใหญ่เท่าๆ กัน' }
+      };
+
+      const STATE = { age: 3, weather: 'normal', stage: 'bud', symptom: 'normal', formula: '25-7-7', fertGrams: 400, waterLiters: 55 };
 
       function getOptimalTargets(age, weather, stage) {
         const baseHeight = Math.min(11.5, 0.9 + Math.pow(age, 0.72) * 1.45);
@@ -362,6 +381,7 @@
       function evaluateSimulation() {
         const targets = getOptimalTargets(STATE.age, STATE.weather, STATE.stage);
         const stageInfo = STAGE_META[STATE.stage];
+        const symInfo = SYMPTOM_META[STATE.symptom] || SYMPTOM_META.normal;
         let formulaScore = 0.5, formulaNote = '', formulaStatus = 'ok';
 
         if (STATE.formula === 'none' || STATE.fertGrams === 0) {
@@ -403,7 +423,8 @@
         }
 
         const waterRatio = targets.optWater > 0 ? STATE.waterLiters / targets.optWater : 0;
-        let waterScore = 1.0, waterState = 'เหมาะสม', waterColorClass = 'txt-ok', waterNote = '';
+        let waterScore = 1.0, waterState = 'เหมาะสม', waterColorClass = 'text-ok', waterNote = '';
+        waterColorClass = 'txt-ok';
         if (STATE.waterLiters === 0) {
           waterScore = 0.15; waterState = 'ขาดน้ำรุนแรง'; waterColorClass = 'txt-err';
           waterNote = `ขาดน้ำ! ปุ๋ยไม่ละลาย รากไม่ดูดอาหาร แนะนำวันละ ~${targets.optWater} ลิตร`;
@@ -421,19 +442,20 @@
           waterNote = `น้ำแฉะเกินไปมาก เสี่ยงเชื้อราไฟทอปธอร่า (รากเน่าโคนเน่า) และปุ๋ยชะล้างทิ้ง`;
         }
 
-        const healthIndex = Math.round(Math.max(10, Math.min(100, (formulaScore * 0.38 + doseScore * 0.30 + waterScore * 0.32) * 100)));
+        const rawHealth = (formulaScore * 0.38 + doseScore * 0.30 + waterScore * 0.32) * 100 + symInfo.healthDelta;
+        const healthIndex = Math.round(Math.max(10, Math.min(100, rawHealth)));
         const ageLeafFactor = Math.min(1.15, 0.72 + Math.pow(STATE.age, 0.4) * 0.16);
         const growthBoost = 0.65 + (healthIndex / 100) * 0.58;
-        const leafLen = +(14.5 * ageLeafFactor * growthBoost * (STATE.formula === '15-0-0' || STATE.formula === '25-7-7' ? 1.07 : 1.0)).toFixed(1);
-        const leafWid = +(4.8 * ageLeafFactor * growthBoost * (STATE.formula === '15-0-0' ? 1.09 : 1.0)).toFixed(1);
-        const trunkGrowthMult = (healthIndex / 100) * (STATE.formula === '15-5-20' ? 1.18 : 1.0);
+        const leafLen = +(14.5 * ageLeafFactor * growthBoost * (STATE.formula === '15-0-0' || STATE.formula === '25-7-7' ? 1.07 : 1.0) * symInfo.leafMult).toFixed(1);
+        const leafWid = +(4.8 * ageLeafFactor * growthBoost * (STATE.formula === '15-0-0' ? 1.09 : 1.0) * (STATE.symptom === 'small_narrow' ? 0.72 : symInfo.leafMult)).toFixed(1);
+        const trunkGrowthMult = (healthIndex / 100) * (STATE.formula === '15-5-20' ? 1.18 : 1.0) * symInfo.trunkMult;
         const canopyActual = +(targets.baseCanopy * (0.85 + (healthIndex / 100) * 0.22)).toFixed(1);
         const heightActual = +(targets.baseHeight * (0.88 + (healthIndex / 100) * 0.18)).toFixed(1);
         const trunkActual = Math.round(targets.baseTrunkCirc * (0.85 + trunkGrowthMult * 0.20));
         const mainBranchDiam = +(trunkActual / Math.PI * 0.52).toFixed(1);
 
         return {
-          targets, stageInfo, healthIndex, formulaStatus, formulaNote, doseNote,
+          targets, stageInfo, symInfo, healthIndex, formulaStatus, formulaNote, doseNote,
           waterState, waterColorClass, waterNote, waterRatio,
           leafLen, leafWid, canopyActual, heightActual, trunkActual, mainBranchDiam
         };
@@ -581,7 +603,7 @@
           statusEl.textContent = 'ควรแก้ไข'; statusEl.className = 'status-pill bg-err';
         }
         document.getElementById('adviceBody').textContent = sim.formulaNote;
-        document.getElementById('adviceBullets').innerHTML = [sim.doseNote, sim.waterNote].filter(Boolean).map(b => `<li>${b}</li>`).join('');
+        document.getElementById('adviceBullets').innerHTML = [sim.symInfo.rx, sim.doseNote, sim.waterNote].filter(Boolean).map(b => `<li>${b}</li>`).join('');
 
         renderTreeSvg(sim);
         renderLeafSvg(sim);
@@ -601,6 +623,7 @@
 
       document.getElementById('inputAge').addEventListener('input', e => { STATE.age = parseFloat(e.target.value); updateUI(); });
       document.getElementById('inputWeather').addEventListener('change', e => { STATE.weather = e.target.value; updateUI(); });
+      document.getElementById('inputSymptom').addEventListener('change', e => { STATE.symptom = e.target.value; updateUI(); });
       document.getElementById('inputFormula').addEventListener('change', e => { STATE.formula = e.target.value; updateUI(); });
       document.getElementById('inputFertGrams').addEventListener('input', e => { STATE.fertGrams = parseInt(e.target.value, 10); updateUI(); });
       document.getElementById('inputWater').addEventListener('input', e => { STATE.waterLiters = parseInt(e.target.value, 10); updateUI(); });
@@ -608,8 +631,8 @@
       document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => { STATE.age = parseFloat(btn.getAttribute('data-age')); document.getElementById('inputAge').value = STATE.age; applyOptimalForCurrentAge(); }));
       document.getElementById('btnAutoOptimal').addEventListener('click', applyOptimalForCurrentAge);
       document.getElementById('btnResetSim').addEventListener('click', () => {
-        STATE.age = 3; STATE.weather = 'normal'; STATE.stage = 'bud';
-        document.getElementById('inputAge').value = 3; document.getElementById('inputWeather').value = 'normal';
+        STATE.age = 3; STATE.weather = 'normal'; STATE.stage = 'bud'; STATE.symptom = 'normal';
+        document.getElementById('inputAge').value = 3; document.getElementById('inputWeather').value = 'normal'; document.getElementById('inputSymptom').value = 'normal';
         applyOptimalForCurrentAge();
       });
 
