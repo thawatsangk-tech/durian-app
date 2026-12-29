@@ -278,6 +278,18 @@
       </button>
     </div>
 
+    <!-- Forced Leaf-Lock & Google Calendar Shortcut -->
+    <div class="mode-bar" style="background:linear-gradient(135deg,#0C2C1D 0%,#1B4332 100%);border:0;border-bottom:3px solid #D4A017;color:#fff;">
+      <div style="font-size:12.5px;line-height:1.45;">
+        <strong style="color:#FEF08A;">🔒 ล็อคทำใบพร้อมกันทั้งสวน: เริ่มเสาร์ที่ 26 ธ.ค. 2569 (สัปดาห์ที่ 4 ธ.ค.)</strong><br>
+        <span style="opacity:.9;">26 ธ.ค. 69 (ใบแก่จัด) → 9 ม.ค. 70 (ตาไก่) → 23 ม.ค. 70 (หางปลาทู) → 6 ก.พ. 70 (ใบเพสลาด) • แจ้งเตือน: thawat.sangk@gmail.com</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="btnSimDownloadIcs" class="btn" style="background:#D4A017;color:#0C2C1D;border-color:#D4A017;">📅 ดาวน์โหลดปฏิทิน (.ics)</button>
+        <a class="btn" style="text-decoration:none;background:#fff;color:#0C2C1D;" href="./?page=knowledge">📧 ตั้งแจ้งเตือนอีเมลในเว็บหลัก</a>
+      </div>
+    </div>
+
     <div class="presets">
       <span style="font-size:12.5px;font-weight:700;color:var(--muted);">ช่วงอายุแนะนำ:</span>
       <button type="button" data-age="1" class="preset-btn">ต้นเล็ก 1 ปี</button>
@@ -848,6 +860,24 @@
         STATE = Object.assign({}, DEFAULT_STATE);
         hydrateInputsFromState();
         applyOptimalForCurrentAge();
+      });
+
+      document.getElementById('btnSimDownloadIcs').addEventListener('click', () => {
+        const events = [
+          { k: 'mature', d1: '20261226', d2: '20261227', s: 'ล็อคทำใบ รอบ 1: ใบแก่จัด (9-3-3 + ฟอสอีทิล-Al + สไปโรมีไซเฟน)' },
+          { k: 'bud',    d1: '20270109', d2: '20270110', s: 'ล็อคทำใบ รอบ 2: บังคับเห็นตาไก่ (25-7-7 + Zn + ตรวจเพลี้ย)' },
+          { k: 'sword',  d1: '20270123', d2: '20270124', s: 'ล็อคทำใบ รอบ 3: ดาบ/หางปลาทู (15-0-0 + Zn/Mg/Ca-B)' },
+          { k: 'semi',   d1: '20270206', d2: '20270207', s: 'ล็อคทำใบ รอบ 4: ใบเพสลาด (15-5-20 SOP อัดกิ่งใหญ่)' }
+        ];
+        const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Durian Pro//Leaf Lock//TH', 'X-WR-TIMEZONE:Asia/Bangkok'];
+        events.forEach(e => {
+          lines.push('BEGIN:VEVENT', 'UID:durian-sim-' + e.k + '-' + e.d1 + '@thawatsangk-tech', 'DTSTART;VALUE=DATE:' + e.d1, 'DTEND;VALUE=DATE:' + e.d2, 'SUMMARY:[สวนทุเรียน] ' + e.s, 'BEGIN:VALARM', 'TRIGGER:-PT16H', 'ACTION:DISPLAY', 'DESCRIPTION:พรุ่งนี้ถึงรอบ ' + e.s, 'END:VALARM', 'END:VEVENT');
+        });
+        lines.push('END:VCALENDAR');
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'durian-leaf-lock-schedule.ics';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       });
 
       hydrateInputsFromState();
