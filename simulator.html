@@ -179,6 +179,32 @@
     .proto-card.foliar { border-left: 4px solid #D4A017; background: #FFFDF2; }
     .proto-card.spray { border-left: 4px solid #1D4ED8; background: #F4F8FF; }
     .proto-title { font-weight: 700; font-size: 12.5px; color: var(--primary-dark); margin-bottom: 4px; }
+    .mode-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px; margin-bottom: 12px; border-radius: 12px;
+      background: #F4F9F5; border: 1px solid #CBE0D2;
+    }
+    .mode-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mode-btn {
+      border: 1.5px solid var(--border); background: #fff; color: var(--ink);
+      padding: 6px 12px; border-radius: 999px; font-family: 'Prompt', sans-serif;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .mode-btn.eco.active { background: #166534; border-color: #D4A017; color: #FEF3C7; }
+    .pipe-eco-badge {
+      display: inline-block; margin-top: 4px; padding: 1px 7px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700;
+    }
+    .pipe-eco-badge.core { background: #DCFCE7; color: #166534; }
+    .pipe-eco-badge.watch { background: #FEF3C7; color: #92400E; }
+    .pipe-eco-badge.skip { background: #E5E7EB; color: #374151; }
+    .eco-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: linear-gradient(135deg, #F0FDF4 0%, #FFFBEB 100%);
+      border: 1px solid #BBF7D0; border-left: 4px solid #15803D;
+      font-size: 12.5px; line-height: 1.5;
+    }
     .mix-alert {
       margin-top: 10px; padding: 8px 11px; border-radius: 9px;
       background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 12px; line-height: 1.45;
@@ -215,27 +241,40 @@
       </div>
     </div>
 
+    <!-- Spray Mode Toggle -->
+    <div class="mode-bar" role="group" aria-label="โหมดจัดการยา">
+      <span style="font-size:13px;font-weight:700;color:var(--primary-dark);">💸 โหมดจัดการยา (โรค • แมลง • ราก):</span>
+      <div class="mode-pills">
+        <button type="button" id="btnModeEco" class="mode-btn eco">ประหยัดสุด (รอบเดียวที่ใบแก่จัด)</button>
+        <button type="button" id="btnModeStandard" class="mode-btn">มาตรฐาน (ป้องกันครบ 4 ระยะ)</button>
+      </div>
+    </div>
+
     <!-- 4-Stage Visual Pipeline Stepper -->
     <div class="pipeline-bar" role="tablist" aria-label="ขั้นตอนดูใบ 4 ระยะ">
       <button type="button" class="pipe-step" data-stage="mature">
         <span class="pipe-day">ระยะที่ 1 • วันที่ 0</span>
         <div class="pipe-title">ใบแก่จัด (บูมราก)</div>
         <div class="pipe-sub">9-3-3 / 6-3-3 + กันรากเน่า/ไรแดง</div>
+        <div class="pipe-eco-badge core" data-eco-tag="mature">✅ รอบหลัก • ฉีดครั้งเดียว</div>
       </button>
       <button type="button" class="pipe-step" data-stage="bud">
         <span class="pipe-day">ระยะที่ 2 • ตาไก่บวม</span>
         <div class="pipe-title">เห็นตาไก่ (แบ่งเซลล์)</div>
         <div class="pipe-sub">25-7-7 + พ่นกันเพลี้ยไฟ/ไก่แจ้</div>
+        <div class="pipe-eco-badge watch" data-eco-tag="bud">⚠️ ข้ามได้ • ตรวจก่อนฉีด</div>
       </button>
       <button type="button" class="pipe-step" data-stage="sword">
         <span class="pipe-day">ระยะที่ 3 • +10-14 วัน</span>
         <div class="pipe-title">ดาบ/หางปลาทู (ใบยักษ์)</div>
         <div class="pipe-sub">15-0-0 + Zn/Mg/Ca-B + สลับกลุ่มยา</div>
+        <div class="pipe-eco-badge watch" data-eco-tag="sword">⚠️ ข้ามได้ • เช็กฝน/เพลี้ย</div>
       </button>
       <button type="button" class="pipe-step" data-stage="semi">
         <span class="pipe-day">ระยะที่ 4 • +7-10 วัน</span>
         <div class="pipe-title">ใบเพสลาด (อัดกิ่งใหญ่)</div>
         <div class="pipe-sub">15-5-20 SOP + Mg/B + คุมไรแดง</div>
+        <div class="pipe-eco-badge skip" data-eco-tag="semi">⏭️ งดยา • คุมอยู่แล้ว</div>
       </button>
     </div>
 
@@ -478,8 +517,15 @@
         none:        { label: 'ไม่ใส่สารเสริมทางดิน', healthDelta: 0, trunkMult: 1.0, note: 'ℹ️ ใส่เฉพาะปุ๋ยทางดินหลัก: ควรหมั่นตรวจรากฝอยและค่า pH ดิน (5.5–6.5) สม่ำเสมอ' }
       };
 
+      const ECO_NOTES = {
+        mature: 'รอบหลักเพียงรอบเดียว: ราดฟอสอีทิล-Al กันรากเน่า 30–45 วัน + หว่านฟิโพรนิลเม็ดกันปลวก/ด้วง + พ่นสไปโรมีไซเฟน/เอทอกฯ คุมไรแดง-ไข่ 21–30 วัน (ประหยัดรอบพ่น ~50–65%)',
+        bud:    'โหมดประหยัด: ข้ามการฉีดได้! เดินตรวจ 10 ต้น/ไร่ ถ้าไม่พบเพลี้ยไฟ-ไก่แจ้ ≥ 10–15% ให้ใส่แค่ปุ๋ย 25-7-7 (ฉีดฉุกเฉินเฉพาะโซนที่พบด้วยไทอะฯ + คลอแรนฯ)',
+        sword:  'โหมดประหยัด: ใบอ่อนใหม่ไม่มียาจากใบแก่จัดเคลือบอยู่ ถ้าอากาศปกติ-ไม่พบเพลี้ยให้ข้ามได้ แต่ถ้าฝนตกชุก ≥ 3 วัน หรือพบไข่เพลี้ย ให้พ่นสปินีโทแรม + บูโพรเฟซิน (+ อะซอกซีฯ)',
+        semi:   'โหมดประหยัด: งดยาฆ่าแมลง-เชื้อราได้! ใบเริ่มหนาแข็งทนแมลงแล้ว ใส่แค่ปุ๋ย 15-5-20 SOP สูบแป้งอัดกิ่งประธานใหญ่'
+      };
+
       const STORAGE_KEY = 'durian_sim_state_v2';
-      const DEFAULT_STATE = { age: 3, weather: 'normal', stage: 'bud', symptom: 'normal', soilMed: 'trichoderma', formula: '25-7-7', fertGrams: 400, waterLiters: 55 };
+      const DEFAULT_STATE = { age: 3, weather: 'normal', stage: 'mature', sprayMode: 'eco', symptom: 'normal', soilMed: 'trichoderma', formula: '9-3-3', fertGrams: 500, waterLiters: 55 };
       let STATE = loadSavedState();
 
       function loadSavedState() {
@@ -737,12 +783,27 @@
           ? '⚠️ <strong>ข้อควรระวังการผสมถังระยะใบอ่อน:</strong> ห้ามผสมกำมะถันผง ไวท์ออยล์ หรือคอปเปอร์ เข้ากับปุ๋ยทางใบ/อะมิโนในถังเดียวกันเด็ดขาด เพราะจะทำให้ใบอ่อนไหม้ ให้ฉีดแยกวันหรือใช้สารเย็นแทน'
           : '⚠️ <strong>กฎความปลอดภัยการผสมถัง:</strong> ทดสอบผสมในถังเล็กก่อนเสมอ ปรับ pH น้ำฉีดพ่นที่ 5.5–6.5 และห้ามราดไตรโคเดอร์มาพร้อมสารเคมีฆ่าเชื้อราทางดินในวันเดียวกัน (เว้นห่าง ≥ 7 วัน)';
 
+        const isEco = STATE.sprayMode !== 'standard';
+        const btnEco = document.getElementById('btnModeEco');
+        const btnStd = document.getElementById('btnModeStandard');
+        if (btnEco) btnEco.classList.toggle('active', isEco);
+        if (btnStd) btnStd.classList.toggle('active', !isEco);
+        document.querySelectorAll('[data-eco-tag]').forEach(el => { el.style.display = isEco ? 'inline-block' : 'none'; });
+
+        const ecoBannerHtml = isEco
+          ? `<div class="eco-box"><strong>📊 โหมดประหยัด “รอบเดียวที่ใบแก่จัด” (ลดรอบพ่น ~50–65%):</strong> ${ECO_NOTES[STATE.stage] || ECO_NOTES.mature}</div>`
+          : '';
+        const sprayCardTitle = isEco && STATE.stage !== 'mature'
+          ? '3. พ่นป้องกันแมลง-โรค (สำรองฉุกเฉิน)'
+          : '3. พ่นป้องกันแมลง-โรค';
+
         document.getElementById('sprayProtocolBox').innerHTML =
           `<div style="font-weight:700;color:#0C2C1D;">🛡️ แผนปฏิบัติการ 3 ช่องทางควบคู่ (${sim.stageInfo.name})</div>` +
+          ecoBannerHtml +
           `<div class="protocol-grid">` +
             `<div class="proto-card soil"><div class="proto-title">1. ทางดิน (ปุ๋ย + ยา/สารเสริม)</div><div><strong>สูตรหลัก:</strong> ${sim.stageInfo.expectedFormula}</div><div><strong>เสริมทางดิน:</strong> ${sim.soilMedInfo.label}</div><div style="margin-top:3px;color:var(--muted);">${sim.stageInfo.soilTiming}</div></div>` +
             `<div class="proto-card foliar"><div class="proto-title">2. ทางใบ (ปั้นใบยักษ์ &amp; กิ่งใหญ่)</div><div>${sim.stageInfo.foliarMix}</div></div>` +
-            `<div class="proto-card spray"><div class="proto-title">3. พ่นป้องกันแมลง-โรค</div><div><strong>ศัตรูเป้าหมาย:</strong> ${sim.stageInfo.targetPests}</div><div style="margin-top:3px;"><strong>ยาแนะนำ:</strong> ${sim.stageInfo.insectSpray}</div></div>` +
+            `<div class="proto-card spray"><div class="proto-title">${sprayCardTitle}</div><div><strong>ศัตรูเป้าหมาย:</strong> ${sim.stageInfo.targetPests}</div><div style="margin-top:3px;"><strong>ยาแนะนำ:</strong> ${sim.stageInfo.insectSpray}</div></div>` +
           `</div>` +
           `<div class="mix-alert">${mixWarning}</div>`;
 
@@ -780,6 +841,8 @@
       document.getElementById('inputWater').addEventListener('input', e => { STATE.waterLiters = parseInt(e.target.value, 10); updateUI(); });
       document.querySelectorAll('.stage-btn, .pipe-step').forEach(btn => btn.addEventListener('click', () => { STATE.stage = btn.getAttribute('data-stage'); applyOptimalForCurrentAge(); }));
       document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => { STATE.age = parseFloat(btn.getAttribute('data-age')); document.getElementById('inputAge').value = STATE.age; applyOptimalForCurrentAge(); }));
+      document.getElementById('btnModeEco').addEventListener('click', () => { STATE.sprayMode = 'eco'; updateUI(); });
+      document.getElementById('btnModeStandard').addEventListener('click', () => { STATE.sprayMode = 'standard'; updateUI(); });
       document.getElementById('btnAutoOptimal').addEventListener('click', applyOptimalForCurrentAge);
       document.getElementById('btnResetSim').addEventListener('click', () => {
         STATE = Object.assign({}, DEFAULT_STATE);
